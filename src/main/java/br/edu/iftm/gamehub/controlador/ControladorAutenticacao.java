@@ -3,6 +3,7 @@ package br.edu.iftm.gamehub.controlador;
 import br.edu.iftm.gamehub.dominio.RegraNegocioException;
 import br.edu.iftm.gamehub.dominio.Usuario;
 import br.edu.iftm.gamehub.servico.ServicoAutenticacao;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -33,13 +34,15 @@ public class ControladorAutenticacao {
 
     @PostMapping("/login")
     public String entrar(@RequestParam String email, @RequestParam String senha,
-                         HttpSession sessao, Model modelo) {
+                         HttpServletRequest requisicao, Model modelo) {
         if (!servico.autenticar(email, senha)) {
             modelo.addAttribute("erro", "E-mail ou senha inválidos");
             return "login";
         }
         Usuario usuario = servico.buscarPorEmail(email);
-        sessao.setAttribute("idUsuario", usuario.getId());
+        // Segurança: troca o id da sessão no login (evita fixação de sessão)
+        requisicao.changeSessionId();
+        requisicao.getSession().setAttribute("idUsuario", usuario.getId());
         return "redirect:/colecao";
     }
 

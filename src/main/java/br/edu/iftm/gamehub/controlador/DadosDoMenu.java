@@ -1,5 +1,6 @@
 package br.edu.iftm.gamehub.controlador;
 
+import br.edu.iftm.gamehub.dominio.RegraNegocioException;
 import br.edu.iftm.gamehub.dominio.Usuario;
 import br.edu.iftm.gamehub.servico.ServicoAutenticacao;
 import jakarta.servlet.http.HttpSession;
@@ -22,6 +23,10 @@ public class DadosDoMenu {
         if (idUsuario == null) {
             return null;
         }
-        return servico.buscar(idUsuario);
+        try {
+            return servico.buscar(idUsuario);
+        } catch (RegraNegocioException e) {
+            return null; // usuário removido: o interceptador manda para o login
+        }
     }
 }

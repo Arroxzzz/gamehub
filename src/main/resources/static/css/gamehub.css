@@ -14,6 +14,9 @@
     --sucesso: #86EFAC;
     --aviso: #FCD34D;
     --erro: #FCA5A5;
+    --borda-erro: #5A2A2A;
+    --fundo-erro: #2A1717;
+    --fundo-sucesso: #12261A;
     --info: #93C5FD;
     --fonte-texto: Inter, system-ui, sans-serif;
     --fonte-mono: 'JetBrains Mono', monospace;
@@ -58,8 +61,8 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 .botao:hover { background: var(--destaque-claro); }
 .botao-secundario { border: 1px solid var(--borda-forte); background: transparent; color: var(--texto); }
 .botao-secundario:hover { background: var(--painel-elevado); }
-.botao-perigo { border: 1px solid #5A2A2A; background: transparent; color: var(--erro); }
-.botao-perigo:hover { background: #2A1717; }
+.botao-perigo { border: 1px solid var(--borda-erro); background: transparent; color: var(--erro); }
+.botao-perigo:hover { background: var(--fundo-erro); }
 
 /* Etiquetas de status */
 .etiqueta { display: inline-block; padding: 2px 10px; border-radius: 999px; font: 500 12px var(--fonte-mono); border: 1px solid var(--borda-forte); color: var(--texto-secundario); }
@@ -75,8 +78,8 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 
 /* Alertas */
 .alerta-sucesso, .alerta-erro { padding: 12px 16px; border-radius: 10px; border: 1px solid; }
-.alerta-sucesso { color: var(--sucesso); border-color: var(--sucesso); background: #12261A; }
-.alerta-erro { color: var(--erro); border-color: var(--erro); background: #2A1717; }
+.alerta-sucesso { color: var(--sucesso); border-color: var(--sucesso); background: var(--fundo-sucesso); }
+.alerta-erro { color: var(--erro); border-color: var(--erro); background: var(--fundo-erro); }
 
 /* Telas de login, cadastro e recuperação: painel centralizado */
 .tela-acesso { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }

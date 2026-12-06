@@ -28,10 +28,10 @@
 </nav>
 
 <!-- Mensagens flash: sucesso e erro -->
-<div th:fragment="mensagens">
+<th:block th:fragment="mensagens">
     <div class="alerta-sucesso" th:if="${sucesso}" th:text="${sucesso}"></div>
     <div class="alerta-erro" th:if="${erro}" th:text="${erro}"></div>
-</div>
+</th:block>
 
 </body>
 </html>
