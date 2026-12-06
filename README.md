@@ -6,7 +6,7 @@ Java 21, Spring Boot, Thymeleaf, JPA e PostgreSQL.
 ## Como rodar
 
 1. Deixe um PostgreSQL local ligado, com usuário `gamehub`, senha `gamehub` e banco `gamehub`.
-2. Na pasta `codigo/`, rode `./mvnw spring-boot:run`.
+2. Na pasta do projeto, rode `./mvnw spring-boot:run`.
 3. Abra http://localhost:8080.
 
 Para outro banco (por exemplo Supabase), defina as variáveis de ambiente `DB_URL`, `DB_USUARIO` e `DB_SENHA`.
