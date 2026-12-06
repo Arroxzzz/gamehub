@@ -54,8 +54,8 @@
             <p class="texto-secundario" th:text="${item.plataforma.rotulo}">Plataforma</p>
             <span class="etiqueta etiqueta-info" th:text="${item.statusProgresso.rotulo}">Status</span>
             <span class="etiqueta" th:text="${item.tipoMidia == 'FISICA'} ? 'Física' : 'Digital'">Mídia</span>
-            <p class="mono" th:text="${item.horasJogadas} + ' h'">0 h</p>
-            <p class="mono" th:if="${item.avaliacao != null}" th:text="'Nota ' + ${item.avaliacao.nota}">Nota</p>
+            <p class="mono" th:text="${#numbers.formatDecimal(item.horasJogadas, 1, 1)} + ' h'">0 h</p>
+            <p class="mono" th:if="${item.avaliacao != null}" th:text="'Nota ' + ${#numbers.formatDecimal(item.avaliacao.nota, 1, 1)}">Nota</p>
             <span th:if="${item.tipoMidia == 'FISICA' and item.emprestimoAtivo != null}">
                 <span class="etiqueta etiqueta-erro"
                       th:if="${item.emprestimoAtivo.status.name() == 'ATRASADO'}">Atrasado</span>

@@ -7,10 +7,7 @@ import br.edu.iftm.gamehub.repositorio.FiltroColecao;
 import br.edu.iftm.gamehub.servico.ServicoColecao;
 import br.edu.iftm.gamehub.servico.ServicoEstatisticas;
 import br.edu.iftm.gamehub.servico.ServicoExportacao;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -18,7 +15,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttribute;
-import org.springframework.web.servlet.support.RequestContextUtils;
 
 // GRASP Controlador: recebe a requisição, chama o serviço e escolhe a tela (UC08, UC09, UC10)
 @Controller
@@ -63,27 +59,19 @@ public class ControladorColecao {
     // UC10
     @GetMapping("/colecao/exportar")
     public ResponseEntity<String> exportar(@SessionAttribute("idUsuario") Long idUsuario,
-                                           @RequestParam String formato,
-                                           HttpServletRequest requisicao,
-                                           HttpServletResponse resposta) {
+                                           @RequestParam(defaultValue = "json") String formato) {
+        String formatoNormalizado = formato.trim().toLowerCase();
         try {
-            String conteudo = exportacao.exportar(idUsuario, formato);
+            String conteudo = exportacao.exportar(idUsuario, formatoNormalizado);
             return ResponseEntity.ok()
                     .header(HttpHeaders.CONTENT_DISPOSITION,
-                            "attachment; filename=\"gamehub-colecao." + formato + "\"")
-                    .contentType(tipoDoFormato(formato))
+                            "attachment; filename=\"gamehub-colecao." + formatoNormalizado + "\"")
+                    .contentType(tipoDoFormato(formatoNormalizado))
                     .body(conteudo);
         } catch (RegraNegocioException e) {
-            return voltarParaColecaoComErro(e.getMessage(), requisicao, resposta);
+            // Só acontece se alguém digitar um formato na URL: os botões oferecem apenas JSON e CSV
+            return ResponseEntity.badRequest().contentType(MediaType.TEXT_PLAIN).body(e.getMessage());
         }
-    }
-
-    // Guarda a mensagem como flash (PRG) e manda o navegador de volta para a estante
-    private ResponseEntity<String> voltarParaColecaoComErro(String mensagem, HttpServletRequest requisicao,
-                                                            HttpServletResponse resposta) {
-        RequestContextUtils.getOutputFlashMap(requisicao).put("erro", mensagem);
-        RequestContextUtils.saveOutputFlashMap("/colecao", requisicao, resposta);
-        return ResponseEntity.status(HttpStatus.FOUND).header(HttpHeaders.LOCATION, "/colecao").build();
     }
 
     private MediaType tipoDoFormato(String formato) {
@@ -98,25 +86,37 @@ public class ControladorColecao {
     }
 
     private StatusProgresso paraStatus(String texto) {
+        String valor = vazioParaNulo(texto);
+        if (valor == null) {
+            return null;
+        }
         try {
-            return StatusProgresso.valueOf(texto);
-        } catch (IllegalArgumentException | NullPointerException e) {
+            return StatusProgresso.valueOf(valor);
+        } catch (IllegalArgumentException e) {
             return null;
         }
     }
 
     private Plataforma paraPlataforma(String texto) {
+        String valor = vazioParaNulo(texto);
+        if (valor == null) {
+            return null;
+        }
         try {
-            return Plataforma.valueOf(texto);
-        } catch (IllegalArgumentException | NullPointerException e) {
+            return Plataforma.valueOf(valor);
+        } catch (IllegalArgumentException e) {
             return null;
         }
     }
 
     private Double paraNota(String texto) {
+        String valor = vazioParaNulo(texto);
+        if (valor == null) {
+            return null;
+        }
         try {
-            return Double.valueOf(texto);
-        } catch (NumberFormatException | NullPointerException e) {
+            return Double.valueOf(valor);
+        } catch (NumberFormatException e) {
             return null;
         }
     }
