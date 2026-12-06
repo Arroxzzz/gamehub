@@ -48,6 +48,17 @@ a:hover { color: var(--destaque-claro); }
 .cartao { display: flex; flex-direction: column; gap: 10px; }
 .grade-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
 
+/* Textos dentro de cartões e painéis: sem margens do navegador */
+.cartao h2, .cartao h3, .cartao p, .painel h2, .painel h3, .painel p { margin: 0; }
+.cartao h2 { font-size: 18px; }
+.painel h2 { font-size: 20px; }
+.painel { display: flex; flex-direction: column; gap: 12px; }
+.painel .botao, .painel .botao-secundario, .cartao .botao, .cartao .botao-secundario, .cartao .botao-perigo { align-self: flex-start; }
+a.cartao { color: var(--texto); text-decoration: none; }
+a.cartao:hover { color: var(--texto); border-color: var(--destaque); }
+.cartao .etiqueta { align-self: flex-start; }
+.etiquetas { display: flex; flex-flow: row wrap; gap: 6px; }
+
 /* Formulários */
 .formulario { display: flex; flex-direction: column; gap: 14px; }
 .campo { display: flex; flex-direction: column; gap: 6px; font: 500 13px var(--fonte-texto); color: var(--texto-secundario); }
@@ -55,8 +66,18 @@ input, select, textarea { width: 100%; padding: 10px 12px; font: 400 14px var(--
 input::placeholder, textarea::placeholder { color: var(--texto-fraco); }
 input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--destaque); outline-offset: 1px; }
 
+/* Linha de filtros e linha de ações */
+.barra-filtros { display: flex; flex-direction: row; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.barra-filtros .campo { flex: 1 1 160px; min-width: 160px; }
+.barra-filtros .botao { flex: none; }
+.acoes { display: flex; flex-flow: row wrap; gap: 10px; align-items: center; }
+.painel .formulario { max-width: 520px; }
+details summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; }
+details summary::-webkit-details-marker { display: none; }
+details[open] summary { margin-bottom: 12px; }
+
 /* Botões */
-.botao, .botao-secundario, .botao-perigo { min-height: 40px; padding: 0 16px; border-radius: 8px; font: 600 14px var(--fonte-texto); cursor: pointer; }
+.botao, .botao-secundario, .botao-perigo { display: inline-flex; align-items: center; justify-content: center; width: auto; text-decoration: none; min-height: 40px; padding: 0 16px; border-radius: 8px; font: 600 14px var(--fonte-texto); cursor: pointer; }
 .botao { border: 0; background: var(--destaque); color: var(--fundo-profundo); }
 .botao:hover { background: var(--destaque-claro); }
 .botao-secundario { border: 1px solid var(--borda-forte); background: transparent; color: var(--texto); }
@@ -76,6 +97,18 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 .tabela th { text-align: left; padding: 10px 12px; font: 500 12px var(--fonte-mono); color: var(--texto-fraco); border-bottom: 1px solid var(--borda-forte); }
 .tabela td { padding: 10px 12px; border-bottom: 1px solid var(--borda); }
 
+/* Estatísticas */
+.barra { background: var(--borda); height: 8px; border-radius: 999px; overflow: hidden; margin: 6px 0 14px; }
+.barra-preenchida { background: var(--destaque); height: 100%; }
+.linha-estatistica { display: flex; justify-content: space-between; align-items: baseline; }
+.cartao .rotulo-numero { font-size: 13px; color: var(--texto-secundario); }
+.cartao .numero-grande { font: 700 28px var(--fonte-mono); color: var(--destaque); }
+
+/* Tela do item: painéis em duas colunas */
+.grade-paineis { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; align-items: start; }
+.grade-paineis .largura-total { grid-column: 1 / -1; }
+.painel { overflow-x: auto; }
+
 /* Alertas */
 .alerta-sucesso, .alerta-erro { padding: 12px 16px; border-radius: 10px; border: 1px solid; }
 .alerta-sucesso { color: var(--sucesso); border-color: var(--sucesso); background: var(--fundo-sucesso); }
@@ -94,4 +127,6 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
     .menu-lateral .marca { padding: 0 12px 0 0; }
     .menu-usuario { margin: 0 0 0 auto; padding: 0; border: 0; flex-direction: row; align-items: center; }
     .conteudo { padding: 20px 16px; }
+    .grade-paineis { grid-template-columns: 1fr; }
+    .barra-filtros .campo { flex-basis: 100%; }
 }

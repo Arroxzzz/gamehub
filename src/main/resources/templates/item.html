@@ -7,6 +7,8 @@
     <div th:replace="~{fragmentos :: mensagens}"></div>
     <h1 class="titulo-pagina" th:text="${item.jogo.titulo}">Jogo</h1>
 
+    <div class="grade-paineis">
+
     <section class="painel">
         <p>
             <span class="etiqueta etiqueta-info" th:text="${item.plataforma.rotulo}">Plataforma</span>
@@ -17,10 +19,10 @@
             <span th:text="${item.jogo.genero}">Gênero</span> ·
             <span th:text="${item.jogo.publicadora}">Publicadora</span>
         </p>
-        <p>Horas jogadas: <span class="mono" th:text="${item.horasJogadas}">0</span></p>
-        <p>Início: <span class="mono" th:text="${item.dataInicio}">-</span></p>
+        <p>Horas jogadas: <span class="mono" th:text="${#numbers.formatDecimal(item.horasJogadas, 1, 1)}">0</span></p>
+        <p>Início: <span class="mono" th:text="${#temporals.format(item.dataInicio, 'dd/MM/yyyy')}">-</span></p>
         <p th:if="${item.dataConclusao != null}">Conclusão:
-            <span class="mono" th:text="${item.dataConclusao}">-</span></p>
+            <span class="mono" th:text="${#temporals.format(item.dataConclusao, 'dd/MM/yyyy')}">-</span></p>
     </section>
 
     <section class="painel">
@@ -49,7 +51,7 @@
         <p class="alerta-sucesso"
            th:if="${item.statusProgresso.ehConclusao() and item.avaliacao == null}">Você zerou! Que tal avaliar?</p>
         <div th:if="${item.avaliacao != null}">
-            <p>Nota atual: <strong class="mono" th:text="${item.avaliacao.nota}">0</strong></p>
+            <p>Nota atual: <strong class="mono" th:text="${#numbers.formatDecimal(item.avaliacao.nota, 1, 1)}">0</strong></p>
             <p class="texto-secundario" th:text="${item.avaliacao.resenha}">Resenha</p>
         </div>
         <form class="formulario" th:action="@{/itens/{id}/avaliacao(id=${item.id})}" method="post">
@@ -68,7 +70,7 @@
         <div th:if="${item.emprestimoAtivo != null}">
             <p>Emprestado para <strong th:text="${item.emprestimoAtivo.contato.nome}">Contato</strong></p>
             <p>Devolução prevista:
-                <span class="mono" th:text="${item.emprestimoAtivo.dataPrevistaDevolucao}">-</span>
+                <span class="mono" th:text="${#temporals.format(item.emprestimoAtivo.dataPrevistaDevolucao, 'dd/MM/yyyy')}">-</span>
                 <span class="etiqueta etiqueta-erro" th:if="${item.emprestimoAtivo.verificarAtraso()}">Atrasado</span>
                 <span class="etiqueta etiqueta-aviso" th:unless="${item.emprestimoAtivo.verificarAtraso()}">Ativo</span>
             </p>
@@ -100,7 +102,7 @@
         </form>
     </section>
 
-    <section class="painel" th:if="${item.tipoMidia == 'FISICA'}">
+    <section class="painel largura-total" th:if="${item.tipoMidia == 'FISICA'}">
         <h2>Histórico de empréstimos</h2>
         <p class="texto-secundario" th:if="${#lists.isEmpty(item.historico)}">Nenhum empréstimo registrado.</p>
         <table class="tabela" th:unless="${#lists.isEmpty(item.historico)}">
@@ -110,16 +112,21 @@
             <tbody>
             <tr th:each="e : ${item.historico}">
                 <td th:text="${e.contato.nome}">Contato</td>
-                <td class="mono" th:text="${e.dataEmprestimo}">-</td>
-                <td class="mono" th:text="${e.dataPrevistaDevolucao}">-</td>
-                <td class="mono" th:text="${e.dataDevolucao != null ? e.dataDevolucao : '-'}">-</td>
-                <td th:text="${e.status}">Status</td>
+                <td class="mono" th:text="${#temporals.format(e.dataEmprestimo, 'dd/MM/yyyy')}">-</td>
+                <td class="mono" th:text="${#temporals.format(e.dataPrevistaDevolucao, 'dd/MM/yyyy')}">-</td>
+                <td class="mono" th:text="${e.dataDevolucao != null ? #temporals.format(e.dataDevolucao, 'dd/MM/yyyy') : '-'}">-</td>
+                <td th:switch="${e.status.name()}">
+                    <span th:case="'ATIVO'">Ativo</span>
+                    <span th:case="'DEVOLVIDO'">Devolvido</span>
+                    <span th:case="*">Atrasado</span>
+                </td>
             </tr>
             </tbody>
         </table>
     </section>
+    </div>
 
-    <p><a class="botao-secundario" th:href="@{/colecao}">Voltar à coleção</a></p>
+    <div class="acoes"><a class="botao-secundario" th:href="@{/colecao}">Voltar à coleção</a></div>
 </main>
 </body>
 </html>

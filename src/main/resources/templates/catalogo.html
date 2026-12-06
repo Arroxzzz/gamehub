@@ -7,7 +7,7 @@
     <div th:replace="~{fragmentos :: mensagens}"></div>
     <h1 class="titulo-pagina">Catálogo</h1>
 
-    <form class="formulario" th:action="@{/catalogo}" method="get">
+    <form class="formulario barra-filtros" th:action="@{/catalogo}" method="get">
         <label class="campo">Pesquisar por título
             <input type="text" name="titulo" th:value="${titulo}">
         </label>
@@ -26,6 +26,8 @@
             <p class="texto-secundario">Publicadora: <span th:text="${jogo.publicadora}">Publicadora</span></p>
             <p class="texto-secundario">Desenvolvedora: <span th:text="${jogo.desenvolvedora}">Desenvolvedora</span></p>
 
+            <details>
+            <summary class="botao-secundario">Adicionar à coleção</summary>
             <form class="formulario" th:action="@{/catalogo/{id}/adicionar(id=${jogo.id})}" method="post">
                 <label class="campo">Plataforma
                     <select name="plataforma" required>
@@ -54,8 +56,9 @@
                 </label>
                 <button class="botao" type="submit">Adicionar à coleção</button>
             </form>
+        </details>
 
-            <div th:if="${usuarioLogado.administrador}">
+            <div class="acoes" th:if="${usuarioLogado.administrador}">
                 <a class="botao-secundario" th:href="@{/catalogo/{id}/editar(id=${jogo.id})}">Editar</a>
                 <form th:action="@{/catalogo/{id}/remover(id=${jogo.id})}" method="post">
                     <button class="botao-perigo" type="submit">Remover</button>

@@ -9,20 +9,20 @@
 
     <div class="grade-cartoes">
         <div class="cartao">
-            <p class="texto-secundario">Concluídos</p>
-            <p class="mono" th:text="${#numbers.formatDecimal(estatisticas.percentualConcluido, 1, 1)} + '%'">0%</p>
+            <p class="rotulo-numero">Concluídos</p>
+            <p class="numero-grande" th:text="${#numbers.formatDecimal(estatisticas.percentualConcluido, 1, 1)} + '%'">0%</p>
         </div>
         <div class="cartao">
-            <p class="texto-secundario">Média das notas</p>
-            <p class="mono" th:text="${#numbers.formatDecimal(estatisticas.mediaNotas, 1, 1)}">0,0</p>
+            <p class="rotulo-numero">Média das notas</p>
+            <p class="numero-grande" th:text="${#numbers.formatDecimal(estatisticas.mediaNotas, 1, 1)}">0,0</p>
         </div>
         <div class="cartao">
-            <p class="texto-secundario">Horas jogadas</p>
-            <p class="mono" th:text="${#numbers.formatDecimal(estatisticas.horasTotais, 1, 1)} + ' h'">0 h</p>
+            <p class="rotulo-numero">Horas jogadas</p>
+            <p class="numero-grande" th:text="${#numbers.formatDecimal(estatisticas.horasTotais, 1, 1)} + ' h'">0 h</p>
         </div>
         <div class="cartao">
-            <p class="texto-secundario">Itens na coleção</p>
-            <p class="mono" th:text="${estatisticas.totalItens}">0</p>
+            <p class="rotulo-numero">Itens na coleção</p>
+            <p class="numero-grande" th:text="${estatisticas.totalItens}">0</p>
         </div>
     </div>
 
@@ -30,8 +30,10 @@
     <div class="painel">
         <h2>Por plataforma</h2>
         <div th:each="par : ${estatisticas.quantidadePorPlataforma}">
-            <span th:text="${par.key.rotulo}">Plataforma</span>
-            <span class="mono" th:text="${par.value}">0</span>
+            <div class="linha-estatistica">
+                <span th:text="${par.key.rotulo}">Plataforma</span>
+                <span class="mono" th:text="${par.value}">0</span>
+            </div>
             <div class="barra">
                 <div class="barra-preenchida"
                      th:style="'width: ' + (${estatisticas.totalItens} == 0 ? 0 : ${par.value} * 100 / ${estatisticas.totalItens}) + '%'"></div>
@@ -42,8 +44,10 @@
     <div class="painel">
         <h2>Por status</h2>
         <div th:each="par : ${estatisticas.quantidadePorStatus}">
-            <span th:text="${par.key.rotulo}">Status</span>
-            <span class="mono" th:text="${par.value}">0</span>
+            <div class="linha-estatistica">
+                <span th:text="${par.key.rotulo}">Status</span>
+                <span class="mono" th:text="${par.value}">0</span>
+            </div>
             <div class="barra">
                 <div class="barra-preenchida"
                      th:style="'width: ' + (${estatisticas.totalItens} == 0 ? 0 : ${par.value} * 100 / ${estatisticas.totalItens}) + '%'"></div>
@@ -51,8 +55,10 @@
         </div>
     </div>
 
-    <a class="botao-secundario" th:href="@{/colecao/exportar(formato='json')}">Exportar JSON</a>
-    <a class="botao-secundario" th:href="@{/colecao/exportar(formato='csv')}">Exportar CSV</a>
+    <div class="acoes">
+        <a class="botao-secundario" th:href="@{/colecao/exportar(formato='json')}">Exportar JSON</a>
+        <a class="botao-secundario" th:href="@{/colecao/exportar(formato='csv')}">Exportar CSV</a>
+    </div>
 </main>
 </body>
 </html>

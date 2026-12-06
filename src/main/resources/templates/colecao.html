@@ -8,7 +8,7 @@
     <h1 class="titulo-pagina">Minha estante</h1>
 
     <!-- UC08: barra de filtros; os valores escolhidos continuam selecionados -->
-    <form class="formulario" th:action="@{/colecao}" method="get">
+    <form class="formulario barra-filtros" th:action="@{/colecao}" method="get">
         <label class="campo">Status
             <select name="status">
                 <option value="">Todos</option>
@@ -37,10 +37,12 @@
             <input type="number" name="notaMaxima" min="0" max="10" step="0.5" th:value="${filtro.notaMaxima}">
         </label>
         <button class="botao" type="submit">Filtrar</button>
+    </form>
+    <div class="acoes">
         <a class="botao-secundario" th:href="@{/colecao}">Limpar</a>
         <a class="botao-secundario" th:href="@{/colecao/exportar(formato='json')}">Exportar JSON</a>
         <a class="botao-secundario" th:href="@{/colecao/exportar(formato='csv')}">Exportar CSV</a>
-    </form>
+    </div>
 
     <!-- Coleção vazia: convite para o catálogo -->
     <div class="painel" th:if="${itens.isEmpty()}">
@@ -52,8 +54,10 @@
         <a class="cartao" th:each="item : ${itens}" th:href="@{/itens/{id}(id=${item.id})}">
             <h2 th:text="${item.jogo.titulo}">Título</h2>
             <p class="texto-secundario" th:text="${item.plataforma.rotulo}">Plataforma</p>
-            <span class="etiqueta etiqueta-info" th:text="${item.statusProgresso.rotulo}">Status</span>
-            <span class="etiqueta" th:text="${item.tipoMidia == 'FISICA'} ? 'Física' : 'Digital'">Mídia</span>
+            <div class="etiquetas">
+                <span class="etiqueta etiqueta-info" th:text="${item.statusProgresso.rotulo}">Status</span>
+                <span class="etiqueta" th:text="${item.tipoMidia == 'FISICA'} ? 'Física' : 'Digital'">Mídia</span>
+            </div>
             <p class="mono" th:text="${#numbers.formatDecimal(item.horasJogadas, 1, 1)} + ' h'">0 h</p>
             <p class="mono" th:if="${item.avaliacao != null}" th:text="'Nota ' + ${#numbers.formatDecimal(item.avaliacao.nota, 1, 1)}">Nota</p>
             <span th:if="${item.tipoMidia == 'FISICA' and item.emprestimoAtivo != null}">
