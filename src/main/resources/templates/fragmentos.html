@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+
+<!-- Cabeça comum: fontes e CSS -->
+<head th:fragment="cabeca(titulo)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · GameHub'">GameHub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/gamehub.css}">
+</head>
+
+<body>
+
+<!-- Menu lateral: 'ativo' é colecao, catalogo ou estatisticas -->
+<nav th:fragment="menu(ativo)" class="menu-lateral">
+    <a class="marca" th:href="@{/colecao}">GameHub</a>
+    <a th:href="@{/colecao}" th:classappend="${ativo == 'colecao'} ? 'ativo'">Estante</a>
+    <a th:href="@{/catalogo}" th:classappend="${ativo == 'catalogo'} ? 'ativo'">Catálogo</a>
+    <a th:href="@{/estatisticas}" th:classappend="${ativo == 'estatisticas'} ? 'ativo'">Estatísticas</a>
+    <div class="menu-usuario">
+        <span th:if="${usuarioLogado != null}" th:text="${usuarioLogado.nome}">Nome</span>
+        <form th:action="@{/sair}" method="post">
+            <button class="botao-secundario" type="submit">Sair</button>
+        </form>
+    </div>
+</nav>
+
+<!-- Mensagens flash: sucesso e erro -->
+<div th:fragment="mensagens">
+    <div class="alerta-sucesso" th:if="${sucesso}" th:text="${sucesso}"></div>
+    <div class="alerta-erro" th:if="${erro}" th:text="${erro}"></div>
+</div>
+
+</body>
+</html>
