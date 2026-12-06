@@ -57,18 +57,30 @@ public abstract class ItemColecao {
 
     public void atualizarProgresso(StatusProgresso novoStatus, double horas, LocalDate data) {
         LocalDate dataInformada = data != null ? data : LocalDate.now();
-        // Valida tudo antes de alterar: um erro não deixa o item pela metade
+        // Valida tudo antes de alterar: um erro nunca deixa o item pela metade
         validarHoras(horas);
         if (novoStatus.ehConclusao()) {
             validarConclusao(dataInformada);
         }
 
-        horasJogadas += horas;
+        registrarHoras(horas);
         statusProgresso = novoStatus;
         if (novoStatus == StatusProgresso.JOGANDO && dataInicio == null) {
             dataInicio = dataInformada;
         }
-        dataConclusao = novoStatus.ehConclusao() ? dataInformada : null; // fluxo A1: sai da conclusão
+        if (novoStatus.ehConclusao()) {
+            registrarConclusao(dataInformada);
+        } else {
+            dataConclusao = null; // fluxo A1: sai da conclusão
+        }
+    }
+
+    private void registrarHoras(double horas) {
+        horasJogadas += horas;
+    }
+
+    private void registrarConclusao(LocalDate data) {
+        dataConclusao = data;
     }
 
     // FE01 (UC04)
