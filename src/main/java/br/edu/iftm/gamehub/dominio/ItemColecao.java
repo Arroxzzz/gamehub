@@ -63,13 +63,17 @@ public abstract class ItemColecao {
             validarConclusao(dataInformada);
         }
 
+        // Só horas novas num jogo já concluído não mudam a data de conclusão
+        boolean mantemConclusao = data == null && dataConclusao != null && statusProgresso.ehConclusao();
         registrarHoras(horas);
         statusProgresso = novoStatus;
         if (novoStatus == StatusProgresso.JOGANDO && dataInicio == null) {
             dataInicio = dataInformada;
         }
         if (novoStatus.ehConclusao()) {
-            registrarConclusao(dataInformada);
+            if (!mantemConclusao) {
+                registrarConclusao(dataInformada);
+            }
         } else {
             dataConclusao = null; // fluxo A1: sai da conclusão
         }
@@ -111,6 +115,7 @@ public abstract class ItemColecao {
         return avaliacao;
     }
 
+    // Acréscimo ao diagrama: substitui o enum TipoMidia removido (P5); só para exibir, filtrar e exportar
     public abstract String getTipoMidia();
 
     public Long getId() {

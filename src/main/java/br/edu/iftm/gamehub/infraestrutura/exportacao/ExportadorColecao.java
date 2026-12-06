@@ -9,5 +9,8 @@ public interface ExportadorColecao {
 
     String formato();
 
+    // Acréscimo ao diagrama: o tipo HTTP do arquivo também varia com o formato (OCP)
+    String tipoConteudo();
+
     String exportar(List<ItemColecao> itens);
 }

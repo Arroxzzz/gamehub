@@ -25,6 +25,7 @@ public class Usuario {
     private String email;
 
     private String senhaHash;
+    // Acréscimo ao diagrama: o perfil de administrador (UC11–UC13)
     private boolean administrador;
 
     @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL)
@@ -39,11 +40,12 @@ public class Usuario {
         this.senhaHash = senhaHash;
     }
 
+    // Acréscimo ao diagrama: a recuperação de credenciais (UC01) troca a senha
     public void definirSenhaHash(String senhaHash) {
         this.senhaHash = senhaHash;
     }
 
-    // Acréscimo ao diagrama: o perfil de administrador (UC13)
+    // Acréscimo ao diagrama: o perfil de administrador (UC11–UC13)
     public void tornarAdministrador() {
         this.administrador = true;
     }
@@ -64,6 +66,7 @@ public class Usuario {
         return senhaHash;
     }
 
+    // Acréscimo ao diagrama: o perfil de administrador (UC11–UC13)
     public boolean isAdministrador() {
         return administrador;
     }

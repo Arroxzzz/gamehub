@@ -36,6 +36,9 @@ public class ServicoAutenticacao {
         if (senha == null || senha.length() < 6) {
             throw new RegraNegocioException("A senha deve ter pelo menos 6 caracteres");
         }
+        if (senha.length() > 72) {
+            throw new RegraNegocioException("A senha deve ter no máximo 72 caracteres"); // bcrypt aceita até 72 bytes
+        }
         Usuario usuario = new Usuario(nome, emailNormalizado, codificador.codificar(senha));
         usuarios.salvar(usuario);
         return usuario;

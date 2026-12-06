@@ -45,27 +45,30 @@ public class ServicoColecao {
     // Acréscimo ao diagrama: UC03 (adicionar jogo à coleção)
     public ItemColecao adicionar(Long idUsuario, Long idJogo, Plataforma plataforma, String tipoMidia,
                                  StatusProgresso status, LocalDate dataInicio, String loja) {
-        if (plataforma == null || tipoMidia == null || tipoMidia.isBlank()) {
+        String midia = tipoMidia == null ? "" : tipoMidia.trim().toUpperCase();
+        if (plataforma == null || !(midia.equals("FISICA") || midia.equals("DIGITAL"))) {
             throw new RegraNegocioException("Informe a plataforma e o tipo de mídia"); // FE02 (UC03)
         }
         Jogo jogo = jogos.buscar(idJogo)
                 .orElseThrow(() -> new RegraNegocioException("Jogo não encontrado no catálogo")); // RN5
-        if (itens.existeItem(idUsuario, idJogo, plataforma, tipoMidia)) {
+        if (itens.existeItem(idUsuario, idJogo, plataforma, midia)) {
             throw new RegraNegocioException("Este jogo já está na sua coleção nesta plataforma"); // RN4
         }
         Usuario usuario = usuarios.buscar(idUsuario)
                 .orElseThrow(() -> new RegraNegocioException("E-mail ou senha inválidos"));
         StatusProgresso statusInicial = status != null ? status : StatusProgresso.QUERO_JOGAR;
-        ItemColecao item = criarItem(usuario, jogo, plataforma, tipoMidia, statusInicial, dataInicio, loja);
+        ItemColecao item = criarItem(usuario, jogo, plataforma, midia, statusInicial, dataInicio, loja);
         itens.salvar(item);
         return item;
     }
 
     // Acréscimo ao diagrama: o item precisa ser do dono
     public ItemColecao buscarDoUsuario(Long idUsuario, Long idItem) {
-        return itens.buscar(idItem)
-                .filter(item -> item.getUsuario().getId().equals(idUsuario))
+        ItemColecao item = itens.buscar(idItem)
+                .filter(encontrado -> encontrado.getUsuario().getId().equals(idUsuario))
                 .orElseThrow(() -> new RegraNegocioException("Item não encontrado"));
+        atualizarAtraso(item);
+        return item;
     }
 
     // GRASP Criador: o serviço tem os dados para criar o item

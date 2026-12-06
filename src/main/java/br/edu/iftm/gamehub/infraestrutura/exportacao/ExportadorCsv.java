@@ -18,6 +18,11 @@ public class ExportadorCsv implements ExportadorColecao {
     }
 
     @Override
+    public String tipoConteudo() {
+        return "text/csv; charset=UTF-8";
+    }
+
+    @Override
     public String exportar(List<ItemColecao> itens) {
         StringBuilder csv = new StringBuilder(CABECALHO).append("\n");
         for (ItemColecao item : itens) {

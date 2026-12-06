@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ServicoEmprestimoTest {
 
     private ItemColecaoRepositorioFalso itens;
+    private ContatoRepositorioFalso contatos;
     private ServicoEmprestimo servico;
     private Usuario usuario;
     private Jogo jogo;
@@ -36,14 +37,18 @@ class ServicoEmprestimoTest {
     @BeforeEach
     void preparar() {
         itens = new ItemColecaoRepositorioFalso();
-        servico = new ServicoEmprestimo(itens, new ContatoRepositorioFalso());
+        contatos = new ContatoRepositorioFalso();
+        servico = new ServicoEmprestimo(itens, contatos);
         usuario = new Usuario("Ana", "ana@email.com", "hash");
         new UsuarioRepositorioFalso().salvar(usuario);
         jogo = new Jogo("Zelda", "Aventura", "Nintendo", "Nintendo");
         new JogoRepositorioFalso().salvar(jogo);
         fisico = new ItemFisico(usuario, jogo, Plataforma.NINTENDO_SWITCH, StatusProgresso.QUERO_JOGAR, null);
         itens.salvar(fisico);
-        contato = servico.cadastrarContato("Carlos", "9999-0000");
+        // M3: o contato só vale para o dono depois de ter sido usado por ele
+        servico.emprestarParaContatoNovo(fisico.getId(), "Carlos", "9999-0000", amanha());
+        contato = fisico.getEmprestimoAtivo().getContato();
+        servico.devolver(fisico.getId(), LocalDate.now());
     }
 
     private LocalDate amanha() {
@@ -107,9 +112,38 @@ class ServicoEmprestimoTest {
     }
 
     @Test
-    void cadastrarContato_sem_nome_falha() {
+    void emprestar_para_contato_de_outro_usuario_falha() {
+        Contato deOutro = new Contato("Estranho", "1111-1111");
+        contatos.salvar(deOutro);
+
         RegraNegocioException erro = assertThrows(RegraNegocioException.class,
-                () -> servico.cadastrarContato(" ", "9999-0000"));
+                () -> servico.emprestar(fisico.getId(), deOutro.getId(), amanha()));
+
+        assertEquals("Informe o nome do contato", erro.getMessage());
+    }
+
+    @Test
+    void emprestarParaContatoNovo_salva_contato_e_empresta() {
+        servico.emprestarParaContatoNovo(fisico.getId(), "Marta", "8888-0000", amanha());
+
+        assertEquals("Marta", fisico.getEmprestimoAtivo().getContato().getNome());
+        assertNotNull(fisico.getEmprestimoAtivo().getContato().getId());
+    }
+
+    @Test
+    void emprestarParaContatoNovo_com_data_de_hoje_nao_salva_contato() {
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+                () -> servico.emprestarParaContatoNovo(fisico.getId(), "Marta", "8888-0000", LocalDate.now()));
+
+        assertEquals("A data de previsão para devolução deve ser posterior à data do empréstimo",
+                erro.getMessage());
+        assertEquals(1, contatos.quantidade()); // só o Carlos do preparar()
+    }
+
+    @Test
+    void emprestarParaContatoNovo_sem_nome_falha() {
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+                () -> servico.emprestarParaContatoNovo(fisico.getId(), " ", "8888-0000", amanha()));
 
         assertEquals("Informe o nome do contato", erro.getMessage());
     }

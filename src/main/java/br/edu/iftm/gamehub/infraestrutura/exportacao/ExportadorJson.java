@@ -21,6 +21,11 @@ public class ExportadorJson implements ExportadorColecao {
     }
 
     @Override
+    public String tipoConteudo() {
+        return "application/json";
+    }
+
+    @Override
     public String exportar(List<ItemColecao> itens) {
         List<Map<String, Object>> linhas = new ArrayList<>();
         for (ItemColecao item : itens) {

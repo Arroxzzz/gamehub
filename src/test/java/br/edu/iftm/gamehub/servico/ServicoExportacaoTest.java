@@ -20,6 +20,11 @@ class ServicoExportacaoTest {
         }
 
         @Override
+        public String tipoConteudo() {
+            return "application/xml";
+        }
+
+        @Override
         public String exportar(List<ItemColecao> itens) {
             return "<colecao/>";
         }
@@ -31,6 +36,11 @@ class ServicoExportacaoTest {
     @Test
     void escolhe_exportador_pelo_formato() {
         assertEquals("<colecao/>", servico.exportar(1L, "XML"));
+    }
+
+    @Test
+    void exportadorPara_devolve_o_tipo_do_conteudo() {
+        assertEquals("application/xml", servico.exportadorPara("xml").tipoConteudo());
     }
 
     @Test

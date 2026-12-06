@@ -33,6 +33,17 @@ class ItemColecaoTest {
     }
 
     @Test
+    void atualizar_jogo_ja_zerado_sem_data_mantem_conclusao() {
+        ItemColecao item = itemComInicioEHoras();
+        item.atualizarProgresso(StatusProgresso.ZERADO, 5.0, LocalDate.of(2026, 10, 29));
+
+        item.atualizarProgresso(StatusProgresso.ZERADO, 2.0, null);
+
+        assertEquals(LocalDate.of(2026, 10, 29), item.getDataConclusao());
+        assertEquals(17.0, item.getHorasJogadas());
+    }
+
+    @Test
     void horas_negativas_falham_e_nada_muda() {
         ItemColecao item = itemComInicioEHoras();
 

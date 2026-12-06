@@ -9,6 +9,7 @@ public interface UsuarioRepositorio {
 
     Optional<Usuario> buscarPorEmail(String email);
 
+    // Acréscimo ao diagrama: a sessão guarda só o id do usuário
     Optional<Usuario> buscar(Long id);
 
     void salvar(Usuario usuario);

@@ -61,6 +61,13 @@ class ServicoAutenticacaoTest {
     }
 
     @Test
+    void senha_longa_demais_falha() {
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+                () -> servico.cadastrar("Ana", "ana@mail.com", "a".repeat(73)));
+        assertEquals("A senha deve ter no máximo 72 caracteres", erro.getMessage());
+    }
+
+    @Test
     void autenticar_certo_e_errado() {
         servico.cadastrar("Ana", "ana@mail.com", "segredo1");
 

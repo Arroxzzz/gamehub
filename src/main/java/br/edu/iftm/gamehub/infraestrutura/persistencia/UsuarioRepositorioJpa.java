@@ -6,7 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
-// DIP: implementa a interface do domínio usando o Spring Data
+// DIP: implementa a interface do repositório usando o Spring Data
 @Repository
 public class UsuarioRepositorioJpa implements UsuarioRepositorio {
 

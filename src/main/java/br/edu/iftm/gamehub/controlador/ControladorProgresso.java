@@ -1,7 +1,7 @@
 package br.edu.iftm.gamehub.controlador;
 
+import br.edu.iftm.gamehub.dominio.Emprestavel;
 import br.edu.iftm.gamehub.dominio.ItemColecao;
-import br.edu.iftm.gamehub.dominio.ItemFisico;
 import br.edu.iftm.gamehub.dominio.RegraNegocioException;
 import br.edu.iftm.gamehub.dominio.StatusProgresso;
 import br.edu.iftm.gamehub.servico.ServicoColecao;
@@ -24,7 +24,9 @@ import java.time.LocalDate;
 public class ControladorProgresso {
 
     private final ServicoProgresso servico;
+    // Acréscimo ao diagrama: confere se o item é do usuário logado
     private final ServicoColecao servicoColecao;
+    // Acréscimo ao diagrama: a tela do item lista os contatos já usados (UC06 A1)
     private final ServicoEmprestimo servicoEmprestimo;
 
     public ControladorProgresso(ServicoProgresso servico, ServicoColecao servicoColecao,
@@ -34,6 +36,7 @@ public class ControladorProgresso {
         this.servicoEmprestimo = servicoEmprestimo;
     }
 
+    // Acréscimo ao diagrama: tela de detalhe do item, onde ficam UC04, UC05 e UC06
     @GetMapping("/itens/{id}")
     public String detalhar(@PathVariable Long id, @SessionAttribute("idUsuario") Long idUsuario,
                            Model modelo, RedirectAttributes flash) {
@@ -46,7 +49,7 @@ public class ControladorProgresso {
         }
         modelo.addAttribute("item", item);
         modelo.addAttribute("statusPossiveis", StatusProgresso.values());
-        if (item instanceof ItemFisico) {
+        if (item instanceof Emprestavel) {
             modelo.addAttribute("contatosUsados", servicoEmprestimo.contatosUsados(idUsuario));
         }
         return "item";

@@ -26,4 +26,8 @@ public class ContatoRepositorioFalso implements ContatoRepositorio {
         }
         contatos.put(contato.getId(), contato);
     }
+
+    public int quantidade() {
+        return contatos.size();
+    }
 }

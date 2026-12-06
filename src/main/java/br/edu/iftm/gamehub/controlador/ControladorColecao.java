@@ -3,6 +3,7 @@ package br.edu.iftm.gamehub.controlador;
 import br.edu.iftm.gamehub.dominio.Plataforma;
 import br.edu.iftm.gamehub.dominio.RegraNegocioException;
 import br.edu.iftm.gamehub.dominio.StatusProgresso;
+import br.edu.iftm.gamehub.infraestrutura.exportacao.ExportadorColecao;
 import br.edu.iftm.gamehub.repositorio.FiltroColecao;
 import br.edu.iftm.gamehub.servico.ServicoColecao;
 import br.edu.iftm.gamehub.servico.ServicoEstatisticas;
@@ -31,7 +32,7 @@ public class ControladorColecao {
         this.exportacao = exportacao;
     }
 
-    // UC08: parâmetro vazio vira null, que significa "sem filtro"
+    // UC09: parâmetro vazio vira null, que significa "sem filtro"
     @GetMapping("/colecao")
     public String filtrar(@SessionAttribute("idUsuario") Long idUsuario,
                           @RequestParam(required = false) String status,
@@ -49,7 +50,7 @@ public class ControladorColecao {
         return "colecao";
     }
 
-    // UC09
+    // UC08
     @GetMapping("/estatisticas")
     public String estatisticas(@SessionAttribute("idUsuario") Long idUsuario, Model modelo) {
         modelo.addAttribute("estatisticas", estatisticas.gerar(idUsuario));
@@ -62,23 +63,17 @@ public class ControladorColecao {
                                            @RequestParam(defaultValue = "json") String formato) {
         String formatoNormalizado = formato.trim().toLowerCase();
         try {
+            ExportadorColecao exportador = exportacao.exportadorPara(formatoNormalizado);
             String conteudo = exportacao.exportar(idUsuario, formatoNormalizado);
             return ResponseEntity.ok()
                     .header(HttpHeaders.CONTENT_DISPOSITION,
                             "attachment; filename=\"gamehub-colecao." + formatoNormalizado + "\"")
-                    .contentType(tipoDoFormato(formatoNormalizado))
+                    .contentType(MediaType.parseMediaType(exportador.tipoConteudo()))
                     .body(conteudo);
         } catch (RegraNegocioException e) {
             // Só acontece se alguém digitar um formato na URL: os botões oferecem apenas JSON e CSV
             return ResponseEntity.badRequest().contentType(MediaType.TEXT_PLAIN).body(e.getMessage());
         }
-    }
-
-    private MediaType tipoDoFormato(String formato) {
-        if (formato.equals("csv")) {
-            return MediaType.parseMediaType("text/csv; charset=UTF-8");
-        }
-        return MediaType.APPLICATION_JSON;
     }
 
     private String vazioParaNulo(String texto) {

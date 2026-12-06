@@ -4,7 +4,6 @@ import br.edu.iftm.gamehub.dominio.Contato;
 import br.edu.iftm.gamehub.dominio.Emprestavel;
 import br.edu.iftm.gamehub.dominio.Emprestimo;
 import br.edu.iftm.gamehub.dominio.ItemColecao;
-import br.edu.iftm.gamehub.dominio.ItemFisico;
 import br.edu.iftm.gamehub.dominio.RegraNegocioException;
 import br.edu.iftm.gamehub.repositorio.ContatoRepositorio;
 import br.edu.iftm.gamehub.repositorio.FiltroColecao;
@@ -31,16 +30,29 @@ public class ServicoEmprestimo {
         this.contatos = contatos;
     }
 
-    // UC06
+    // UC06 A1: só vale contato que o dono do item já usou (M3: bloqueia contato de outro usuário)
     public void emprestar(Long idItem, Long idContato, LocalDate dataPrevista) {
         ItemColecao item = buscarItem(idItem);
-        // FE01: a tela já esconde o botão, mas o serviço também protege
-        if (!(item instanceof Emprestavel emprestavel)) {
-            throw new RegraNegocioException("Jogos em formato digital não admitem empréstimo físico");
-        }
-        Contato contato = contatos.buscar(idContato)
+        Emprestavel emprestavel = comoEmprestavel(item);
+        Contato contato = contatosUsados(item.getUsuario().getId()).stream()
+                .filter(usado -> usado.getId().equals(idContato))
+                .findFirst()
                 .orElseThrow(() -> new RegraNegocioException("Informe o nome do contato"));
         emprestavel.emprestar(contato, dataPrevista);
+        itens.salvar(item);
+    }
+
+    // Acréscimo ao diagrama: UC06 com contato novo numa transação só
+    public void emprestarParaContatoNovo(Long idItem, String nome, String telefone, LocalDate dataPrevista) {
+        if (nome == null || nome.isBlank()) {
+            throw new RegraNegocioException("Informe o nome do contato");
+        }
+        ItemColecao item = buscarItem(idItem);
+        Emprestavel emprestavel = comoEmprestavel(item);
+        Contato contato = new Contato(nome, telefone);
+        // O domínio valida RN3 e FE02 antes de qualquer coisa ser salva: contato órfão não existe
+        emprestavel.emprestar(contato, dataPrevista);
+        contatos.salvar(contato);
         itens.salvar(item);
     }
 
@@ -53,22 +65,12 @@ public class ServicoEmprestimo {
         itens.salvar(item);
     }
 
-    // Acréscimo ao diagrama: contato novo no UC06
-    public Contato cadastrarContato(String nome, String telefone) {
-        if (nome == null || nome.isBlank()) {
-            throw new RegraNegocioException("Informe o nome do contato");
-        }
-        Contato contato = new Contato(nome, telefone);
-        contatos.salvar(contato);
-        return contato;
-    }
-
     // Acréscimo ao diagrama: fluxo A1 do UC06 (escolher um contato já usado)
     public List<Contato> contatosUsados(Long idUsuario) {
         Map<Long, Contato> semRepeticao = new HashMap<>();
         for (ItemColecao item : itens.listarDoUsuario(idUsuario, FiltroColecao.vazio())) {
-            if (item instanceof ItemFisico fisico) {
-                for (Emprestimo emprestimo : fisico.getHistorico()) {
+            if (item instanceof Emprestavel emprestavel) {
+                for (Emprestimo emprestimo : emprestavel.getHistorico()) {
                     semRepeticao.put(emprestimo.getContato().getId(), emprestimo.getContato());
                 }
             }
@@ -81,5 +83,13 @@ public class ServicoEmprestimo {
     private ItemColecao buscarItem(Long idItem) {
         return itens.buscar(idItem)
                 .orElseThrow(() -> new RegraNegocioException("Item não encontrado"));
+    }
+
+    // FE01 (UC06): a tela já esconde o botão, mas o serviço também protege
+    private Emprestavel comoEmprestavel(ItemColecao item) {
+        if (item instanceof Emprestavel emprestavel) {
+            return emprestavel;
+        }
+        throw new RegraNegocioException("Jogos em formato digital não admitem empréstimo físico");
     }
 }

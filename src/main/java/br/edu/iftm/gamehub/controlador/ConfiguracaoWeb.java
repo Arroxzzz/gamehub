@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+// Registra o interceptador de login em todas as rotas, menos as públicas (login, cadastro, recuperar, css)
 @Configuration
 public class ConfiguracaoWeb implements WebMvcConfigurer {
 

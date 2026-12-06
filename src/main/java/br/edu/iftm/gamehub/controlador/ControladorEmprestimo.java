@@ -18,6 +18,7 @@ import java.time.LocalDate;
 public class ControladorEmprestimo {
 
     private final ServicoEmprestimo servico;
+    // Acréscimo ao diagrama: confere se o item é do usuário logado
     private final ServicoColecao servicoColecao;
 
     public ControladorEmprestimo(ServicoEmprestimo servico, ServicoColecao servicoColecao) {
@@ -37,9 +38,12 @@ public class ControladorEmprestimo {
             return itemNaoEncontrado(flash);
         }
         try {
-            // UC06 A1: contato já usado; senão cadastra o contato novo
-            Long idDoContato = idContato != null ? idContato : servico.cadastrarContato(nome, telefone).getId();
-            servico.emprestar(id, idDoContato, dataPrevista);
+            // UC06 A1: contato já usado; senão o serviço cria o contato novo
+            if (idContato != null) {
+                servico.emprestar(id, idContato, dataPrevista);
+            } else {
+                servico.emprestarParaContatoNovo(id, nome, telefone, dataPrevista);
+            }
         } catch (RegraNegocioException e) {
             return voltarComMensagem(id, "erro", e.getMessage(), flash);
         }

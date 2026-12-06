@@ -24,10 +24,14 @@ public class ServicoExportacao {
 
     // OCP / P4: sem if por formato; um formato novo entra como um novo exportador na lista
     public String exportar(Long idUsuario, String formato) {
-        ExportadorColecao exportador = exportadores.stream()
+        return exportadorPara(formato).exportar(itens.listarDoUsuario(idUsuario, FiltroColecao.vazio()));
+    }
+
+    // Acréscimo ao diagrama: o controlador também precisa do exportador escolhido (tipo do arquivo)
+    public ExportadorColecao exportadorPara(String formato) {
+        return exportadores.stream()
                 .filter(e -> e.formato().equalsIgnoreCase(formato))
                 .findFirst()
                 .orElseThrow(() -> new RegraNegocioException("Formato de exportação não suportado"));
-        return exportador.exportar(itens.listarDoUsuario(idUsuario, FiltroColecao.vazio()));
     }
 }

@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+// Acréscimo ao diagrama: controlador do catálogo (UC02, UC03, UC11–UC13)
 // GRASP Controlador: telas do catálogo (UC02, UC03, UC11, UC12, UC13)
 @Controller
 public class ControladorCatalogo {

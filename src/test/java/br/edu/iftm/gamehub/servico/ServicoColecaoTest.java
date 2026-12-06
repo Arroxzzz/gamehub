@@ -63,6 +63,23 @@ class ServicoColecaoTest {
     }
 
     @Test
+    void adicionar_tipo_de_midia_em_minuscula_e_aceito() {
+        ItemColecao item = servico.adicionar(ana.getId(), zelda.getId(), Plataforma.NINTENDO_SWITCH,
+                " digital ", null, null, "eShop");
+
+        assertInstanceOf(ItemDigital.class, item);
+    }
+
+    @Test
+    void adicionar_tipo_de_midia_desconhecido_falha() {
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+                () -> servico.adicionar(ana.getId(), zelda.getId(), Plataforma.NINTENDO_SWITCH,
+                        "xyz", null, null, null));
+
+        assertEquals("Informe a plataforma e o tipo de mídia", erro.getMessage());
+    }
+
+    @Test
     void adicionar_sem_plataforma_falha() {
         RegraNegocioException erro = assertThrows(RegraNegocioException.class,
                 () -> servico.adicionar(ana.getId(), zelda.getId(), null, "FISICA", null, null, null));

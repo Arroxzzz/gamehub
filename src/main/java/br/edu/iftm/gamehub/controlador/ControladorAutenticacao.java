@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+// Acréscimo ao diagrama: controlador de autenticação (UC01)
 // GRASP Controlador: lê o formulário, chama o serviço e escolhe a tela (UC01)
 @Controller
 public class ControladorAutenticacao {
@@ -41,6 +42,7 @@ public class ControladorAutenticacao {
         }
         Usuario usuario = servico.buscarPorEmail(email);
         // Segurança: troca o id da sessão no login (evita fixação de sessão)
+        requisicao.getSession();
         requisicao.changeSessionId();
         requisicao.getSession().setAttribute("idUsuario", usuario.getId());
         return "redirect:/colecao";
