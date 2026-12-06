@@ -1,0 +1,42 @@
+package br.edu.iftm.gamehub.servico;
+
+import br.edu.iftm.gamehub.dominio.ItemColecao;
+import br.edu.iftm.gamehub.dominio.RegraNegocioException;
+import br.edu.iftm.gamehub.falso.ItemColecaoRepositorioFalso;
+import br.edu.iftm.gamehub.infraestrutura.exportacao.ExportadorColecao;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class ServicoExportacaoTest {
+
+    private static class ExportadorXml implements ExportadorColecao {
+        @Override
+        public String formato() {
+            return "xml";
+        }
+
+        @Override
+        public String exportar(List<ItemColecao> itens) {
+            return "<colecao/>";
+        }
+    }
+
+    private final ServicoExportacao servico =
+            new ServicoExportacao(new ItemColecaoRepositorioFalso(), List.of(new ExportadorXml()));
+
+    @Test
+    void escolhe_exportador_pelo_formato() {
+        assertEquals("<colecao/>", servico.exportar(1L, "XML"));
+    }
+
+    @Test
+    void formato_desconhecido_falha() {
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+                () -> servico.exportar(1L, "pdf"));
+        assertEquals("Formato de exportação não suportado", erro.getMessage());
+    }
+}
