@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabeca('Estatísticas')}"></head>
+<body class="app">
+<nav th:replace="~{fragmentos :: menu('estatisticas')}"></nav>
+<main class="conteudo">
+    <div th:replace="~{fragmentos :: mensagens}"></div>
+    <h1 class="titulo-pagina">Estatísticas</h1>
+
+    <div class="grade-cartoes">
+        <div class="cartao">
+            <p class="texto-secundario">Concluídos</p>
+            <p class="mono" th:text="${#numbers.formatDecimal(estatisticas.percentualConcluido, 1, 1)} + '%'">0%</p>
+        </div>
+        <div class="cartao">
+            <p class="texto-secundario">Média das notas</p>
+            <p class="mono" th:text="${#numbers.formatDecimal(estatisticas.mediaNotas, 1, 1)}">0,0</p>
+        </div>
+        <div class="cartao">
+            <p class="texto-secundario">Horas jogadas</p>
+            <p class="mono" th:text="${#numbers.formatDecimal(estatisticas.horasTotais, 1, 1)} + ' h'">0 h</p>
+        </div>
+        <div class="cartao">
+            <p class="texto-secundario">Itens na coleção</p>
+            <p class="mono" th:text="${estatisticas.totalItens}">0</p>
+        </div>
+    </div>
+
+    <!-- Barras em CSS puro: largura = quantidade / total de itens -->
+    <div class="painel">
+        <h2>Por plataforma</h2>
+        <div th:each="par : ${estatisticas.quantidadePorPlataforma}">
+            <span th:text="${par.key.rotulo}">Plataforma</span>
+            <span class="mono" th:text="${par.value}">0</span>
+            <div class="barra">
+                <div class="barra-preenchida"
+                     th:style="'width: ' + (${estatisticas.totalItens} == 0 ? 0 : ${par.value} * 100 / ${estatisticas.totalItens}) + '%'"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="painel">
+        <h2>Por status</h2>
+        <div th:each="par : ${estatisticas.quantidadePorStatus}">
+            <span th:text="${par.key.rotulo}">Status</span>
+            <span class="mono" th:text="${par.value}">0</span>
+            <div class="barra">
+                <div class="barra-preenchida"
+                     th:style="'width: ' + (${estatisticas.totalItens} == 0 ? 0 : ${par.value} * 100 / ${estatisticas.totalItens}) + '%'"></div>
+            </div>
+        </div>
+    </div>
+
+    <a class="botao-secundario" th:href="@{/colecao/exportar(formato='json')}">Exportar JSON</a>
+    <a class="botao-secundario" th:href="@{/colecao/exportar(formato='csv')}">Exportar CSV</a>
+</main>
+</body>
+</html>
