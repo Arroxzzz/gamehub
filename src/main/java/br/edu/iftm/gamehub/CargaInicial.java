@@ -5,6 +5,7 @@ import br.edu.iftm.gamehub.dominio.Usuario;
 import br.edu.iftm.gamehub.repositorio.JogoRepositorio;
 import br.edu.iftm.gamehub.repositorio.UsuarioRepositorio;
 import br.edu.iftm.gamehub.servico.ServicoAutenticacao;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -17,11 +18,15 @@ public class CargaInicial implements CommandLineRunner {
     private final ServicoAutenticacao servico;
     private final UsuarioRepositorio usuarios;
     private final JogoRepositorio jogos;
+    // Segurança: em produção a senha do admin vem da variável ADMIN_SENHA (no computador local vale admin123)
+    private final String senhaAdmin;
 
-    public CargaInicial(ServicoAutenticacao servico, UsuarioRepositorio usuarios, JogoRepositorio jogos) {
+    public CargaInicial(ServicoAutenticacao servico, UsuarioRepositorio usuarios, JogoRepositorio jogos,
+                        @Value("${gamehub.admin.senha}") String senhaAdmin) {
         this.servico = servico;
         this.usuarios = usuarios;
         this.jogos = jogos;
+        this.senhaAdmin = senhaAdmin;
     }
 
     @Override
@@ -34,7 +39,7 @@ public class CargaInicial implements CommandLineRunner {
     }
 
     private void criarUsuarios() {
-        Usuario admin = servico.cadastrar("Administrador", EMAIL_ADMIN, "admin123");
+        Usuario admin = servico.cadastrar("Administrador", EMAIL_ADMIN, senhaAdmin);
         admin.tornarAdministrador();
         usuarios.salvar(admin);
         servico.cadastrar("Jogador", "jogador@gamehub.com", "jogador123");

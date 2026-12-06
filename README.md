@@ -19,6 +19,20 @@ Usuários de exemplo (criados na primeira execução):
 | admin@gamehub.com | admin123 | administrador (UC11 a UC13) |
 | jogador@gamehub.com | jogador123 | jogador |
 
+## No ar (produção)
+
+O `Dockerfile` diz como o Render monta e roda o sistema; o banco fica no Supabase.
+No Render, defina as variáveis:
+
+| Variável | O que é |
+|---|---|
+| `DB_URL` | `jdbc:postgresql://<host do pooler do Supabase>:5432/postgres?sslmode=require` |
+| `DB_USUARIO` | usuário do Supabase (`postgres.<id do projeto>`) |
+| `DB_SENHA` | senha do banco no Supabase |
+| `ADMIN_SENHA` | senha do admin criado na primeira execução (sem ela, seria `admin123`) |
+
+A porta vem do próprio Render (variável `PORT`).
+
 ## Como rodar os testes
 
 `./mvnw test` (o Postgres precisa estar ligado, porque um teste sobe a aplicação inteira).
