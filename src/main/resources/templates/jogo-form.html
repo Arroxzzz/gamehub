@@ -5,25 +5,38 @@
 <nav th:replace="~{fragmentos :: menu('catalogo')}"></nav>
 <main class="conteudo">
     <div th:replace="~{fragmentos :: mensagens}"></div>
+    <a class="voltar" th:href="@{/catalogo}">← Catálogo</a>
     <h1 class="titulo-pagina" th:text="${jogo != null} ? 'Editar jogo' : 'Cadastrar jogo'">Cadastrar jogo</h1>
 
-    <form class="formulario" method="post"
-          th:action="${jogo != null} ? @{/catalogo/{id}(id=${jogo.id})} : @{/catalogo}">
-        <label class="campo">Título
-            <input type="text" name="titulo" th:value="${jogo?.titulo}" required autofocus>
-        </label>
-        <label class="campo">Gênero
-            <input type="text" name="genero" th:value="${jogo?.genero}" required>
-        </label>
-        <label class="campo">Publicadora
-            <input type="text" name="publicadora" th:value="${jogo?.publicadora}" required>
-        </label>
-        <label class="campo">Desenvolvedora
-            <input type="text" name="desenvolvedora" th:value="${jogo?.desenvolvedora}" required>
-        </label>
-        <button class="botao" type="submit">Salvar</button>
-        <a class="botao-secundario" th:href="@{/catalogo}">Cancelar</a>
-    </form>
+    <div class="detalhe">
+        <!-- Prévia da capa atual (só na edição) -->
+        <div class="detalhe-lateral" th:if="${jogo != null}">
+            <div th:replace="~{fragmentos :: capa(${jogo}, null)}"></div>
+        </div>
+
+        <form class="painel formulario detalhe-principal" method="post"
+              th:action="${jogo != null} ? @{/catalogo/{id}(id=${jogo.id})} : @{/catalogo}">
+            <label class="campo">Título
+                <input type="text" name="titulo" th:value="${jogo?.titulo}" required autofocus>
+            </label>
+            <label class="campo">Gênero
+                <input type="text" name="genero" th:value="${jogo?.genero}" required>
+            </label>
+            <label class="campo">Publicadora
+                <input type="text" name="publicadora" th:value="${jogo?.publicadora}" required>
+            </label>
+            <label class="campo">Desenvolvedora
+                <input type="text" name="desenvolvedora" th:value="${jogo?.desenvolvedora}" required>
+            </label>
+            <label class="campo">Link da capa <span class="dica">opcional: endereço de uma imagem (https://...)</span>
+                <input type="url" name="urlCapa" th:value="${jogo?.urlCapa}" placeholder="https://">
+            </label>
+            <div class="acoes">
+                <button class="botao" type="submit">Salvar</button>
+                <a class="botao-secundario" th:href="@{/catalogo}">Cancelar</a>
+            </div>
+        </form>
+    </div>
 </main>
 </body>
 </html>

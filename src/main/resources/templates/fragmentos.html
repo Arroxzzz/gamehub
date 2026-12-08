@@ -5,32 +5,65 @@
 <head th:fragment="cabeca(titulo)">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0A0708">
     <title th:text="${titulo} + ' · GameHub'">GameHub</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/gamehub.css}">
 </head>
 
 <body>
 
-<!-- Menu lateral: 'ativo' é colecao, catalogo ou estatisticas -->
-<nav th:fragment="menu(ativo)" class="menu-lateral">
-    <a class="marca" th:href="@{/colecao}">GameHub</a>
-    <a th:href="@{/colecao}" th:classappend="${ativo == 'colecao'} ? 'ativo'">Estante</a>
-    <a th:href="@{/catalogo}" th:classappend="${ativo == 'catalogo'} ? 'ativo'">Catálogo</a>
-    <a th:href="@{/estatisticas}" th:classappend="${ativo == 'estatisticas'} ? 'ativo'">Estatísticas</a>
+<!-- Menu: 'ativo' é colecao, catalogo ou estatisticas. No computador fica à esquerda; no celular, embaixo -->
+<nav th:fragment="menu(ativo)" class="menu-lateral" aria-label="Menu principal">
+    <a class="marca" th:href="@{/colecao}"><span class="selo-marca">GH</span>GameHub</a>
+    <a class="item-menu" th:href="@{/colecao}" th:classappend="${ativo == 'colecao'} ? 'ativo'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Estante</a>
+    <a class="item-menu" th:href="@{/catalogo}" th:classappend="${ativo == 'catalogo'} ? 'ativo'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        Catálogo</a>
+    <a class="item-menu" th:href="@{/estatisticas}" th:classappend="${ativo == 'estatisticas'} ? 'ativo'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        Estatísticas</a>
+    <!-- Só aparece no celular, onde o bloco do usuário fica escondido -->
+    <form class="menu-sair" th:action="@{/sair}" method="post">
+        <button class="item-menu" type="submit">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>
+            Sair</button>
+    </form>
     <div class="menu-usuario">
-        <span th:if="${usuarioLogado != null}" th:text="${usuarioLogado.nome}">Nome</span>
+        <span class="nome" th:if="${usuarioLogado != null}" th:text="${usuarioLogado.nome}">Nome</span>
         <form th:action="@{/sair}" method="post">
             <button class="botao-secundario" type="submit">Sair</button>
         </form>
     </div>
 </nav>
 
+<!-- Capa do jogo: a imagem cadastrada ou, sem ela, uma capa reserva com o título -->
+<div th:fragment="capa(jogo, plataforma)" class="capa" th:classappend="${!jogo.temCapa()} ? 'capa-reserva'">
+    <img th:if="${jogo.temCapa()}" th:src="${jogo.urlCapa}" th:alt="'Capa de ' + ${jogo.titulo}" loading="lazy">
+    <span class="capa-plataforma" th:if="${plataforma != null}" th:text="${plataforma.rotulo}">Plataforma</span>
+    <th:block th:unless="${jogo.temCapa()}">
+        <strong th:text="${jogo.titulo}">Título</strong>
+        <span>Sem capa cadastrada</span>
+    </th:block>
+</div>
+
+<!-- Lado esquerdo das telas de login, cadastro e recuperação -->
+<section th:fragment="apresentacao" class="apresentacao">
+    <a class="marca" th:href="@{/login}"><span class="selo-marca">GH</span>GameHub</a>
+    <div>
+        <h1>Sua coleção inteira em um só lugar.</h1>
+        <p>Registre em qual plataforma está cada jogo, quanto já jogou, a nota que deu e para quem emprestou.</p>
+    </div>
+    <span class="rodape">Projeto GameHub · IFTM Paracatu</span>
+</section>
+
 <!-- Mensagens flash: sucesso e erro -->
 <th:block th:fragment="mensagens">
-    <div class="alerta-sucesso" th:if="${sucesso}" th:text="${sucesso}"></div>
-    <div class="alerta-erro" th:if="${erro}" th:text="${erro}"></div>
+    <div class="alerta-sucesso" role="status" th:if="${sucesso}" th:text="${sucesso}"></div>
+    <div class="alerta-erro" role="alert" th:if="${erro}" th:text="${erro}"></div>
 </th:block>
 
 </body>

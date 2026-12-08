@@ -5,7 +5,16 @@
 <nav th:replace="~{fragmentos :: menu('estatisticas')}"></nav>
 <main class="conteudo">
     <div th:replace="~{fragmentos :: mensagens}"></div>
-    <h1 class="titulo-pagina">Estatísticas</h1>
+    <div class="cabecalho-pagina">
+        <div>
+            <h1 class="titulo-pagina">Estatísticas</h1>
+            <p class="subtitulo-pagina">Calculadas a partir da sua estante.</p>
+        </div>
+        <div class="acoes">
+            <a class="botao-secundario" th:href="@{/colecao/exportar(formato='json')}">Exportar JSON</a>
+            <a class="botao-secundario" th:href="@{/colecao/exportar(formato='csv')}">Exportar CSV</a>
+        </div>
+    </div>
 
     <div class="grade-cartoes">
         <div class="cartao">
@@ -27,6 +36,7 @@
     </div>
 
     <!-- Barras em CSS puro: largura = quantidade / total de itens -->
+    <div class="grade-paineis">
     <div class="painel">
         <h2>Por plataforma</h2>
         <div th:each="par : ${estatisticas.quantidadePorPlataforma}">
@@ -54,10 +64,6 @@
             </div>
         </div>
     </div>
-
-    <div class="acoes">
-        <a class="botao-secundario" th:href="@{/colecao/exportar(formato='json')}">Exportar JSON</a>
-        <a class="botao-secundario" th:href="@{/colecao/exportar(formato='csv')}">Exportar CSV</a>
     </div>
 </main>
 </body>

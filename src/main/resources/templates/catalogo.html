@@ -5,59 +5,66 @@
 <nav th:replace="~{fragmentos :: menu('catalogo')}"></nav>
 <main class="conteudo">
     <div th:replace="~{fragmentos :: mensagens}"></div>
-    <h1 class="titulo-pagina">Catálogo</h1>
+    <div class="cabecalho-pagina">
+        <div>
+            <h1 class="titulo-pagina">Catálogo</h1>
+            <p class="subtitulo-pagina">Escolha um jogo e diga em qual plataforma ele está.</p>
+        </div>
+        <a class="botao" th:if="${usuarioLogado.administrador}" th:href="@{/catalogo/novo}">+ Cadastrar jogo</a>
+    </div>
 
+    <!-- UC02: pesquisar por título -->
     <form class="formulario barra-filtros" th:action="@{/catalogo}" method="get">
-        <label class="campo">Pesquisar por título
-            <input type="text" name="titulo" th:value="${titulo}">
+        <label class="campo"><span class="so-leitor">Pesquisar por título</span>
+            <input type="search" name="titulo" th:value="${titulo}" placeholder="Pesquisar por título">
         </label>
-        <button class="botao" type="submit">Pesquisar</button>
-        <a class="botao" th:if="${usuarioLogado.administrador}" th:href="@{/catalogo/novo}">Cadastrar jogo</a>
+        <button class="botao-secundario" type="submit">Pesquisar</button>
     </form>
 
     <p class="texto-secundario" th:if="${#lists.isEmpty(jogos)}">
         Jogo não encontrado no catálogo. Novos títulos são cadastrados pelo Administrador.
     </p>
 
-    <div class="grade-cartoes">
-        <div class="cartao" th:each="jogo : ${jogos}">
-            <h2 th:text="${jogo.titulo}">Título</h2>
-            <p><span class="etiqueta etiqueta-info" th:text="${jogo.genero}">Gênero</span></p>
-            <p class="texto-secundario">Publicadora: <span th:text="${jogo.publicadora}">Publicadora</span></p>
-            <p class="texto-secundario">Desenvolvedora: <span th:text="${jogo.desenvolvedora}">Desenvolvedora</span></p>
+    <div class="grade-jogos grade-catalogo">
+        <div class="jogo" th:each="jogo : ${jogos}">
+            <div th:replace="~{fragmentos :: capa(${jogo}, null)}"></div>
+            <span class="jogo-titulo" th:text="${jogo.titulo}">Título</span>
+            <span class="jogo-detalhe" th:text="${jogo.genero} + ' · ' + ${jogo.publicadora}">Gênero · Publicadora</span>
 
+            <!-- UC03: adicionar à coleção -->
             <details>
-            <summary class="botao-secundario">Adicionar à coleção</summary>
-            <form class="formulario" th:action="@{/catalogo/{id}/adicionar(id=${jogo.id})}" method="post">
-                <label class="campo">Plataforma
-                    <select name="plataforma" required>
-                        <option value="">Escolha</option>
-                        <option th:each="p : ${plataformas}" th:value="${p}" th:text="${p.rotulo}">Plataforma</option>
-                    </select>
-                </label>
-                <label class="campo">Mídia
-                    <select name="tipoMidia" required>
-                        <option value="">Escolha</option>
-                        <option value="FISICA">Física</option>
-                        <option value="DIGITAL">Digital</option>
-                    </select>
-                </label>
-                <label class="campo">Status inicial
-                    <select name="status">
-                        <option th:each="s : ${statusPossiveis}" th:value="${s}" th:text="${s.rotulo}"
-                                th:selected="${s.name() == 'QUERO_JOGAR'}">Status</option>
-                    </select>
-                </label>
-                <label class="campo">Data de início
-                    <input type="date" name="dataInicio">
-                </label>
-                <label class="campo">Loja (digital)
-                    <input type="text" name="loja">
-                </label>
-                <button class="botao" type="submit">Adicionar à coleção</button>
-            </form>
-        </details>
+                <summary class="botao-secundario">Adicionar à estante</summary>
+                <form class="formulario" th:action="@{/catalogo/{id}/adicionar(id=${jogo.id})}" method="post">
+                    <label class="campo">Plataforma
+                        <select name="plataforma" required>
+                            <option value="">Escolha</option>
+                            <option th:each="p : ${plataformas}" th:value="${p}" th:text="${p.rotulo}">Plataforma</option>
+                        </select>
+                    </label>
+                    <label class="campo">Mídia
+                        <select name="tipoMidia" required>
+                            <option value="">Escolha</option>
+                            <option value="FISICA">Física</option>
+                            <option value="DIGITAL">Digital</option>
+                        </select>
+                    </label>
+                    <label class="campo">Status inicial
+                        <select name="status">
+                            <option th:each="s : ${statusPossiveis}" th:value="${s}" th:text="${s.rotulo}"
+                                    th:selected="${s.name() == 'QUERO_JOGAR'}">Status</option>
+                        </select>
+                    </label>
+                    <label class="campo">Data de início
+                        <input type="date" name="dataInicio">
+                    </label>
+                    <label class="campo">Loja <span class="dica">só para digital</span>
+                        <input type="text" name="loja">
+                    </label>
+                    <button class="botao" type="submit">Adicionar</button>
+                </form>
+            </details>
 
+            <!-- UC12 e UC13: só o administrador vê -->
             <div class="acoes" th:if="${usuarioLogado.administrador}">
                 <a class="botao-secundario" th:href="@{/catalogo/{id}/editar(id=${jogo.id})}">Editar</a>
                 <form th:action="@{/catalogo/{id}/remover(id=${jogo.id})}" method="post">

@@ -5,20 +5,34 @@
 <nav th:replace="~{fragmentos :: menu('colecao')}"></nav>
 <main class="conteudo">
     <div th:replace="~{fragmentos :: mensagens}"></div>
-    <h1 class="titulo-pagina">Minha estante</h1>
+    <div class="cabecalho-pagina">
+        <div>
+            <h1 class="titulo-pagina">Minha estante</h1>
+            <p class="subtitulo-pagina" th:text="${#lists.size(itens)} + ' jogos nesta lista'">0 jogos</p>
+        </div>
+        <a class="botao" th:href="@{/catalogo}">+ Adicionar do catálogo</a>
+    </div>
 
-    <!-- UC09: barra de filtros; os valores escolhidos continuam selecionados -->
+    <!-- UC09: o status se escolhe nos botões; cada link guarda os outros filtros já escolhidos -->
+    <nav class="chips" aria-label="Filtrar por status">
+        <a class="chip" th:classappend="${filtro.status == null} ? 'ativo'"
+           th:href="@{/colecao(tipoMidia=${filtro.tipoMidia}, plataforma=${filtro.plataforma},
+                    notaMinima=${filtro.notaMinima}, notaMaxima=${filtro.notaMaxima})}">Todos</a>
+        <a class="chip" th:each="s : ${statusDisponiveis}" th:classappend="${filtro.status == s} ? 'ativo'"
+           th:href="@{/colecao(status=${s.name()}, tipoMidia=${filtro.tipoMidia}, plataforma=${filtro.plataforma},
+                    notaMinima=${filtro.notaMinima}, notaMaxima=${filtro.notaMaxima})}"
+           th:text="${s.rotulo}">Status</a>
+    </nav>
+
+    <!-- UC09: os outros filtros ficam recolhidos; abrem sozinhos quando algum está em uso -->
+    <details class="mais-filtros" th:open="${filtro.tipoMidia != null or filtro.plataforma != null
+                                             or filtro.notaMinima != null or filtro.notaMaxima != null}">
+    <summary class="botao-secundario">Mais filtros</summary>
     <form class="formulario barra-filtros" th:action="@{/colecao}" method="get">
-        <label class="campo">Status
-            <select name="status">
-                <option value="">Todos</option>
-                <option th:each="s : ${statusDisponiveis}" th:value="${s.name()}" th:text="${s.rotulo}"
-                        th:selected="${filtro.status == s}">Status</option>
-            </select>
-        </label>
+        <input type="hidden" name="status" th:value="${filtro.status?.name()}">
         <label class="campo">Mídia
             <select name="tipoMidia">
-                <option value="">Todas</option>
+                <option value="">Física e digital</option>
                 <option value="FISICA" th:selected="${filtro.tipoMidia == 'FISICA'}">Física</option>
                 <option value="DIGITAL" th:selected="${filtro.tipoMidia == 'DIGITAL'}">Digital</option>
             </select>
@@ -36,13 +50,10 @@
         <label class="campo">Nota máxima
             <input type="number" name="notaMaxima" min="0" max="10" step="0.5" th:value="${filtro.notaMaxima}">
         </label>
-        <button class="botao" type="submit">Filtrar</button>
-    </form>
-    <div class="acoes">
+        <button class="botao-secundario" type="submit">Filtrar</button>
         <a class="botao-secundario" th:href="@{/colecao}">Limpar</a>
-        <a class="botao-secundario" th:href="@{/colecao/exportar(formato='json')}">Exportar JSON</a>
-        <a class="botao-secundario" th:href="@{/colecao/exportar(formato='csv')}">Exportar CSV</a>
-    </div>
+    </form>
+    </details>
 
     <!-- Coleção vazia: convite para o catálogo -->
     <div class="painel" th:if="${itens.isEmpty()}">
@@ -50,23 +61,33 @@
         <a class="botao" th:href="@{/catalogo}">Ver o catálogo</a>
     </div>
 
-    <div class="grade-cartoes" th:unless="${itens.isEmpty()}">
-        <a class="cartao" th:each="item : ${itens}" th:href="@{/itens/{id}(id=${item.id})}">
-            <h2 th:text="${item.jogo.titulo}">Título</h2>
-            <p class="texto-secundario" th:text="${item.plataforma.rotulo}">Plataforma</p>
-            <div class="etiquetas">
-                <span class="etiqueta etiqueta-info" th:text="${item.statusProgresso.rotulo}">Status</span>
-                <span class="etiqueta" th:text="${item.tipoMidia == 'FISICA'} ? 'Física' : 'Digital'">Mídia</span>
-            </div>
-            <p class="mono" th:text="${#numbers.formatDecimal(item.horasJogadas, 1, 1)} + ' h'">0 h</p>
-            <p class="mono" th:if="${item.avaliacao != null}" th:text="'Nota ' + ${#numbers.formatDecimal(item.avaliacao.nota, 1, 1)}">Nota</p>
-            <span th:if="${item.tipoMidia == 'FISICA' and item.emprestimoAtivo != null}">
-                <span class="etiqueta etiqueta-erro"
-                      th:if="${item.emprestimoAtivo.status.name() == 'ATRASADO'}">Atrasado</span>
-                <span class="etiqueta etiqueta-aviso"
-                      th:unless="${item.emprestimoAtivo.status.name() == 'ATRASADO'}">Emprestado</span>
+    <div class="grade-jogos" th:unless="${itens.isEmpty()}">
+        <a class="jogo" th:each="item : ${itens}" th:href="@{/itens/{id}(id=${item.id})}">
+            <div th:replace="~{fragmentos :: capa(${item.jogo}, ${item.plataforma})}"></div>
+            <span class="jogo-titulo" th:text="${item.jogo.titulo}">Título</span>
+            <span class="jogo-linha">
+                <span class="etiqueta" th:classappend="'status-' + ${item.statusProgresso.name()}"
+                      th:text="${item.statusProgresso.rotulo}">Status</span>
+                <span class="mono jogo-detalhe" th:text="${#numbers.formatDecimal(item.horasJogadas, 1, 1)} + ' h'">0 h</span>
             </span>
+            <span class="jogo-detalhe">
+                <span th:text="${item.tipoMidia == 'FISICA'} ? 'Física' : 'Digital'">Mídia</span>
+                <span th:if="${item.avaliacao != null}"
+                      th:text="' · nota ' + ${#numbers.formatDecimal(item.avaliacao.nota, 1, 1)}">· nota</span>
+            </span>
+            <th:block th:if="${item.tipoMidia == 'FISICA' and item.emprestimoAtivo != null}">
+                <span class="etiqueta etiqueta-erro" th:if="${item.emprestimoAtivo.status.name() == 'ATRASADO'}"
+                      th:text="'Atrasado · ' + ${item.emprestimoAtivo.contato.nome}">Atrasado</span>
+                <span class="etiqueta etiqueta-aviso" th:unless="${item.emprestimoAtivo.status.name() == 'ATRASADO'}"
+                      th:text="'Com ' + ${item.emprestimoAtivo.contato.nome}">Emprestado</span>
+            </th:block>
         </a>
+    </div>
+
+    <div class="acoes">
+        <span class="texto-secundario">Exportar a coleção:</span>
+        <a class="botao-secundario" th:href="@{/colecao/exportar(formato='json')}">JSON</a>
+        <a class="botao-secundario" th:href="@{/colecao/exportar(formato='csv')}">CSV</a>
     </div>
 </main>
 </body>

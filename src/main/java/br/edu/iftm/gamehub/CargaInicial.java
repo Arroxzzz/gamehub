@@ -9,11 +9,24 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
-// Dados iniciais para a demonstração: roda só no primeiro start, com o banco vazio
+import java.util.Map;
+
+// Dados iniciais para a demonstração: usuários e jogos só com o banco vazio; capas a cada start, se faltarem
 @Component
 public class CargaInicial implements CommandLineRunner {
 
     private static final String EMAIL_ADMIN = "admin@gamehub.com";
+
+    // Capas da demonstração: imagens públicas da loja Steam (o Zelda não está lá e fica com a capa reserva)
+    private static final String STEAM = "https://cdn.cloudflare.steamstatic.com/steam/apps/";
+    private static final Map<String, String> CAPAS = Map.of(
+            "The Witcher 3: Wild Hunt", STEAM + "292030/library_600x900.jpg",
+            "God of War", STEAM + "1593500/library_600x900.jpg",
+            "Hades", STEAM + "1145360/library_600x900.jpg",
+            "Celeste", STEAM + "504230/library_600x900.jpg",
+            "Stardew Valley", STEAM + "413150/library_600x900.jpg",
+            "Hollow Knight", STEAM + "367520/library_600x900.jpg",
+            "Forza Horizon 5", STEAM + "1551360/library_600x900.jpg");
 
     private final ServicoAutenticacao servico;
     private final UsuarioRepositorio usuarios;
@@ -31,11 +44,11 @@ public class CargaInicial implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (usuarios.buscarPorEmail(EMAIL_ADMIN).isPresent()) {
-            return;
+        if (usuarios.buscarPorEmail(EMAIL_ADMIN).isEmpty()) {
+            criarUsuarios();
+            criarJogos();
         }
-        criarUsuarios();
-        criarJogos();
+        completarCapas();
     }
 
     private void criarUsuarios() {
@@ -54,5 +67,16 @@ public class CargaInicial implements CommandLineRunner {
         jogos.salvar(new Jogo("Stardew Valley", "Simulação", "ConcernedApe", "ConcernedApe"));
         jogos.salvar(new Jogo("Hollow Knight", "Metroidvania", "Team Cherry", "Team Cherry"));
         jogos.salvar(new Jogo("Forza Horizon 5", "Corrida", "Xbox Game Studios", "Playground Games"));
+    }
+
+    // Bancos criados antes das capas existirem ganham as capas da demonstração; capa já escolhida fica como está
+    private void completarCapas() {
+        for (Jogo jogo : jogos.listarTodos()) {
+            String capa = CAPAS.get(jogo.getTitulo());
+            if (capa != null && !jogo.temCapa()) {
+                jogo.definirCapa(capa);
+                jogos.salvar(jogo);
+            }
+        }
     }
 }

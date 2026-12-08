@@ -80,10 +80,11 @@ public class ControladorCatalogo {
     public String cadastrar(@SessionAttribute("idUsuario") Long idUsuario,
                             @RequestParam String titulo, @RequestParam String genero,
                             @RequestParam String publicadora, @RequestParam String desenvolvedora,
+                            @RequestParam(required = false) String urlCapa,
                             RedirectAttributes flash) {
         try {
             exigirAdministrador(idUsuario);
-            servicoCatalogo.cadastrar(titulo, genero, publicadora, desenvolvedora);
+            servicoCatalogo.cadastrar(titulo, genero, publicadora, desenvolvedora, urlCapa);
         } catch (RegraNegocioException e) {
             flash.addFlashAttribute("erro", e.getMessage());
             return "redirect:/catalogo";
@@ -110,10 +111,11 @@ public class ControladorCatalogo {
     public String editar(@SessionAttribute("idUsuario") Long idUsuario, @PathVariable Long id,
                          @RequestParam String titulo, @RequestParam String genero,
                          @RequestParam String publicadora, @RequestParam String desenvolvedora,
+                         @RequestParam(required = false) String urlCapa,
                          RedirectAttributes flash) {
         try {
             exigirAdministrador(idUsuario);
-            servicoCatalogo.editar(id, titulo, genero, publicadora, desenvolvedora);
+            servicoCatalogo.editar(id, titulo, genero, publicadora, desenvolvedora, urlCapa);
         } catch (RegraNegocioException e) {
             flash.addFlashAttribute("erro", e.getMessage());
             return "redirect:/catalogo";

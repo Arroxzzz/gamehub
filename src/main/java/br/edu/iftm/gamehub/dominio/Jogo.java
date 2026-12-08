@@ -16,6 +16,8 @@ public class Jogo {
     private String genero;
     private String publicadora;
     private String desenvolvedora;
+    // Acréscimo ao diagrama: link da imagem da capa (opcional; sem ela a tela mostra uma capa reserva)
+    private String urlCapa;
 
     protected Jogo() {
     }
@@ -29,6 +31,15 @@ public class Jogo {
         this.genero = genero;
         this.publicadora = publicadora;
         this.desenvolvedora = desenvolvedora;
+    }
+
+    // Acréscimo ao diagrama: guarda o link da capa; texto em branco significa "sem capa"
+    public void definirCapa(String urlCapa) {
+        this.urlCapa = urlCapa == null || urlCapa.isBlank() ? null : urlCapa.trim();
+    }
+
+    public boolean temCapa() {
+        return urlCapa != null;
     }
 
     public Long getId() {
@@ -49,5 +60,9 @@ public class Jogo {
 
     public String getDesenvolvedora() {
         return desenvolvedora;
+    }
+
+    public String getUrlCapa() {
+        return urlCapa;
     }
 }
