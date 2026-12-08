@@ -5,6 +5,8 @@ import br.edu.iftm.gamehub.servico.ServicoColecao;
 import br.edu.iftm.gamehub.servico.ServicoEmprestimo;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -24,6 +26,13 @@ public class ControladorEmprestimo {
     public ControladorEmprestimo(ServicoEmprestimo servico, ServicoColecao servicoColecao) {
         this.servico = servico;
         this.servicoColecao = servicoColecao;
+    }
+
+    // Acréscimo ao diagrama: tela de empréstimos, com o que está emprestado agora e o histórico
+    @GetMapping("/emprestimos")
+    public String listar(@SessionAttribute("idUsuario") Long idUsuario, Model modelo) {
+        modelo.addAttribute("painel", servico.montarPainel(idUsuario));
+        return "emprestimos";
     }
 
     @PostMapping("/itens/{id}/emprestimo")
@@ -54,16 +63,21 @@ public class ControladorEmprestimo {
     public String devolver(@PathVariable Long id, @SessionAttribute("idUsuario") Long idUsuario,
                            @RequestParam(required = false)
                            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
+                           @RequestParam(required = false) String origem,
                            RedirectAttributes flash) {
         if (!itemEhDoUsuario(idUsuario, id)) {
             return itemNaoEncontrado(flash);
         }
+        // A devolução pode vir da página do jogo ou da tela de empréstimos: volta para onde estava
+        String destino = "emprestimos".equals(origem) ? "redirect:/emprestimos" : "redirect:/itens/" + id;
         try {
             servico.devolver(id, data);
         } catch (RegraNegocioException e) {
-            return voltarComMensagem(id, "erro", e.getMessage(), flash);
+            flash.addFlashAttribute("erro", e.getMessage());
+            return destino;
         }
-        return voltarComMensagem(id, "sucesso", "Devolução registrada", flash);
+        flash.addFlashAttribute("sucesso", "Devolução registrada");
+        return destino;
     }
 
     // Item precisa ser do usuário logado

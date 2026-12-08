@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabeca('Empréstimos')}"></head>
+<body class="app">
+<nav th:replace="~{fragmentos :: menu('emprestimos')}"></nav>
+<main class="conteudo">
+    <div th:replace="~{fragmentos :: mensagens}"></div>
+    <div class="cabecalho-pagina">
+        <div>
+            <h1 class="titulo-pagina">Empréstimos</h1>
+            <p class="subtitulo-pagina">Com quem estão os seus jogos físicos.</p>
+        </div>
+        <a class="botao-secundario" th:href="@{/colecao(tipoMidia='FISICA')}">Emprestar um jogo</a>
+    </div>
+
+    <div class="grade-cartoes grade-contadores">
+        <div class="cartao">
+            <p class="rotulo-numero">Emprestados agora</p>
+            <p class="numero-grande" th:text="${#lists.size(painel.emprestadosAgora)}">0</p>
+        </div>
+        <div class="cartao" th:classappend="${painel.quantidadeAtrasados > 0} ? 'cartao-alerta'">
+            <p class="rotulo-numero">Atrasados</p>
+            <p class="numero-grande" th:text="${painel.quantidadeAtrasados}">0</p>
+        </div>
+        <div class="cartao">
+            <p class="rotulo-numero">Já devolvidos</p>
+            <p class="numero-grande" th:text="${painel.quantidadeDevolvidos}">0</p>
+        </div>
+    </div>
+
+    <!-- UC07: os atrasados vêm primeiro; a devolução volta para esta tela -->
+    <section class="painel">
+        <h2>Emprestados agora</h2>
+        <p class="texto-secundario" th:if="${#lists.isEmpty(painel.emprestadosAgora)}">
+            Nenhum jogo emprestado agora. Para emprestar, abra um jogo físico da sua estante.</p>
+        <ul class="lista-emprestimos" th:unless="${#lists.isEmpty(painel.emprestadosAgora)}">
+            <li class="emprestimo" th:each="r : ${painel.emprestadosAgora}"
+                th:classappend="${r.emprestimo.status.name() == 'ATRASADO'} ? 'atrasado'">
+                <a class="emprestimo-capa" th:href="@{/itens/{id}(id=${r.item.id})}">
+                    <div th:replace="~{fragmentos :: capa(${r.item.jogo}, null)}"></div>
+                </a>
+                <div class="emprestimo-dados">
+                    <a class="emprestimo-titulo" th:href="@{/itens/{id}(id=${r.item.id})}"
+                       th:text="${r.item.jogo.titulo}">Jogo</a>
+                    <span class="jogo-detalhe" th:text="${r.item.plataforma.rotulo}">Plataforma</span>
+                    <span>Com <strong th:text="${r.emprestimo.contato.nome}">Contato</strong>
+                        <span class="texto-secundario" th:if="${r.emprestimo.contato.telefone != null and !#strings.isEmpty(r.emprestimo.contato.telefone)}"
+                              th:text="'· ' + ${r.emprestimo.contato.telefone}">· telefone</span></span>
+                    <span class="texto-secundario">Devolver até
+                        <span class="mono" th:text="${#temporals.format(r.emprestimo.dataPrevistaDevolucao, 'dd/MM/yyyy')}">-</span></span>
+                </div>
+                <div class="emprestimo-acoes">
+                    <span class="etiqueta etiqueta-erro" th:if="${r.emprestimo.status.name() == 'ATRASADO'}">Atrasado</span>
+                    <span class="etiqueta etiqueta-aviso" th:unless="${r.emprestimo.status.name() == 'ATRASADO'}">No prazo</span>
+                    <form th:action="@{/itens/{id}/devolucao(id=${r.item.id})}" method="post">
+                        <input type="hidden" name="origem" value="emprestimos">
+                        <button class="botao-secundario" type="submit">Registrar devolução</button>
+                    </form>
+                </div>
+            </li>
+        </ul>
+    </section>
+
+    <section class="painel">
+        <h2>Histórico</h2>
+        <p class="texto-secundario" th:if="${#lists.isEmpty(painel.historico)}">Nenhum empréstimo registrado ainda.</p>
+        <!-- No celular cada linha vira um bloco: o rótulo de cada coluna vem do data-rotulo -->
+        <table class="tabela tabela-historico" th:unless="${#lists.isEmpty(painel.historico)}">
+            <thead>
+            <tr><th>Jogo</th><th>Contato</th><th>Empréstimo</th><th>Previsto</th><th>Devolução</th><th>Situação</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${painel.historico}">
+                <td class="coluna-jogo"><a th:href="@{/itens/{id}(id=${r.item.id})}" th:text="${r.item.jogo.titulo}">Jogo</a></td>
+                <td data-rotulo="Com" th:text="${r.emprestimo.contato.nome}">Contato</td>
+                <td class="mono" data-rotulo="Saiu" th:text="${#temporals.format(r.emprestimo.dataEmprestimo, 'dd/MM/yyyy')}">-</td>
+                <td class="mono" data-rotulo="Previsto" th:text="${#temporals.format(r.emprestimo.dataPrevistaDevolucao, 'dd/MM/yyyy')}">-</td>
+                <td class="mono" data-rotulo="Voltou" th:text="${r.emprestimo.dataDevolucao != null ? #temporals.format(r.emprestimo.dataDevolucao, 'dd/MM/yyyy') : '—'}">-</td>
+                <td class="coluna-situacao" th:switch="${r.emprestimo.status.name()}">
+                    <span class="etiqueta etiqueta-aviso" th:case="'ATIVO'">Ativo</span>
+                    <span class="etiqueta" th:case="'DEVOLVIDO'">Devolvido</span>
+                    <span class="etiqueta etiqueta-erro" th:case="*">Atrasado</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

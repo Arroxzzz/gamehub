@@ -6,6 +6,7 @@ import br.edu.iftm.gamehub.dominio.ItemFisico;
 import br.edu.iftm.gamehub.dominio.Jogo;
 import br.edu.iftm.gamehub.dominio.Plataforma;
 import br.edu.iftm.gamehub.dominio.RegraNegocioException;
+import br.edu.iftm.gamehub.dominio.StatusEmprestimo;
 import br.edu.iftm.gamehub.dominio.StatusProgresso;
 import br.edu.iftm.gamehub.dominio.Usuario;
 import br.edu.iftm.gamehub.falso.ContatoRepositorioFalso;
@@ -14,6 +15,7 @@ import br.edu.iftm.gamehub.falso.JogoRepositorioFalso;
 import br.edu.iftm.gamehub.falso.UsuarioRepositorioFalso;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -158,5 +160,45 @@ class ServicoEmprestimoTest {
 
         assertEquals(1, usados.size());
         assertEquals("Carlos", usados.get(0).getNome());
+    }
+
+    @Test
+    void painel_separa_emprestados_agora_do_historico() {
+        servico.emprestar(fisico.getId(), contato.getId(), amanha());
+
+        PainelEmprestimos painel = servico.montarPainel(usuario.getId());
+
+        assertEquals(1, painel.getEmprestadosAgora().size());
+        assertEquals(2, painel.getHistorico().size()); // o devolvido do preparar() e o de agora
+        assertEquals(1, painel.getQuantidadeDevolvidos());
+        assertEquals(0, painel.getQuantidadeAtrasados());
+        assertEquals(fisico, painel.getEmprestadosAgora().get(0).getItem());
+    }
+
+    @Test
+    void painel_marca_atraso_e_mostra_atrasados_primeiro() {
+        ItemFisico outro = new ItemFisico(usuario, jogo, Plataforma.PLAYSTATION_5, StatusProgresso.JOGANDO, null);
+        itens.salvar(outro);
+        servico.emprestar(fisico.getId(), contato.getId(), LocalDate.now().plusDays(5));
+        servico.emprestar(outro.getId(), contato.getId(), LocalDate.now().plusDays(10));
+        // Simula o prazo vencido: a regra FE02 não deixa emprestar com data no passado
+        ReflectionTestUtils.setField(outro.getEmprestimoAtivo(), "dataPrevistaDevolucao", LocalDate.now().minusDays(1));
+
+        PainelEmprestimos painel = servico.montarPainel(usuario.getId());
+
+        assertEquals(1, painel.getQuantidadeAtrasados());
+        assertEquals(outro, painel.getEmprestadosAgora().get(0).getItem());
+        assertEquals(StatusEmprestimo.ATRASADO, outro.getEmprestimoAtivo().getStatus());
+    }
+
+    @Test
+    void painel_nao_mostra_itens_de_outro_usuario() {
+        Usuario outroUsuario = new Usuario("Bia", "bia@email.com", "hash");
+        ReflectionTestUtils.setField(outroUsuario, "id", 99L);
+
+        PainelEmprestimos painel = servico.montarPainel(outroUsuario.getId());
+
+        assertTrue(painel.getEmprestadosAgora().isEmpty());
+        assertTrue(painel.getHistorico().isEmpty());
     }
 }
