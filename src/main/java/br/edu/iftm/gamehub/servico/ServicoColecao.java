@@ -1,13 +1,11 @@
 package br.edu.iftm.gamehub.servico;
 
-import br.edu.iftm.gamehub.dominio.Emprestimo;
 import br.edu.iftm.gamehub.dominio.ItemColecao;
 import br.edu.iftm.gamehub.dominio.ItemDigital;
 import br.edu.iftm.gamehub.dominio.ItemFisico;
 import br.edu.iftm.gamehub.dominio.Jogo;
 import br.edu.iftm.gamehub.dominio.Plataforma;
 import br.edu.iftm.gamehub.dominio.RegraNegocioException;
-import br.edu.iftm.gamehub.dominio.StatusEmprestimo;
 import br.edu.iftm.gamehub.dominio.StatusProgresso;
 import br.edu.iftm.gamehub.dominio.Usuario;
 import br.edu.iftm.gamehub.repositorio.FiltroColecao;
@@ -82,13 +80,8 @@ public class ServicoColecao {
 
     // Diagrama de Atividades: o Sistema verifica o prazo
     private void atualizarAtraso(ItemColecao item) {
-        if (item instanceof ItemFisico fisico && fisico.getEmprestimoAtivo() != null) {
-            Emprestimo emprestimo = fisico.getEmprestimoAtivo();
-            StatusEmprestimo antes = emprestimo.getStatus();
-            emprestimo.verificarAtraso();
-            if (emprestimo.getStatus() != antes) {
-                itens.salvar(item);
-            }
+        if (item instanceof ItemFisico fisico && fisico.atualizarAtraso()) {
+            itens.salvar(item);
         }
     }
 }

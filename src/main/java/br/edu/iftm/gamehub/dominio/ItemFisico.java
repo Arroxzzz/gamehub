@@ -7,6 +7,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Entity
@@ -54,9 +55,22 @@ public class ItemFisico extends ItemColecao implements Emprestavel {
         ativo.registrarDevolucao(data);
     }
 
+    // Encapsulamento: quem recebe o histórico só lê; empréstimo novo só entra por emprestar()
     @Override
     public List<Emprestimo> getHistorico() {
-        return emprestimos;
+        return Collections.unmodifiableList(emprestimos);
+    }
+
+    // Diagrama de Atividades: o Sistema verifica o prazo.
+    // Devolve true quando o empréstimo acabou de ficar atrasado, para o serviço saber que precisa salvar.
+    public boolean atualizarAtraso() {
+        Emprestimo ativo = getEmprestimoAtivo();
+        if (ativo == null) {
+            return false;
+        }
+        StatusEmprestimo antes = ativo.getStatus();
+        ativo.verificarAtraso();
+        return ativo.getStatus() != antes;
     }
 
     // Acréscimo ao diagrama: a tela precisa saber com quem o item está

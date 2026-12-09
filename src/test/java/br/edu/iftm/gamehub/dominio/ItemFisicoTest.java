@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 class ItemFisicoTest {
 
@@ -84,5 +85,32 @@ class ItemFisicoTest {
 
         // P5 (LSP/ISP): só o item físico implementa Emprestavel
         assertFalse(digital instanceof Emprestavel);
+    }
+
+    @Test
+    void historico_nao_aceita_alteracao_por_fora() {
+        item.emprestar(contato, hoje.plusDays(7));
+
+        assertThrows(UnsupportedOperationException.class, () -> item.getHistorico().clear());
+        assertEquals(1, item.getHistorico().size());
+    }
+
+    @Test
+    void atualizarAtraso_com_prazo_vencido_avisa_que_mudou() {
+        Emprestimo emprestimo = item.emprestar(contato, hoje.plusDays(7));
+        ReflectionTestUtils.setField(emprestimo, "dataPrevistaDevolucao", hoje.minusDays(1));
+
+        assertTrue(item.atualizarAtraso());
+        assertEquals(StatusEmprestimo.ATRASADO, emprestimo.getStatus());
+        assertFalse(item.atualizarAtraso()); // já estava atrasado: nada novo para salvar
+    }
+
+    @Test
+    void atualizarAtraso_no_prazo_ou_sem_emprestimo_nao_muda() {
+        assertFalse(item.atualizarAtraso());
+
+        item.emprestar(contato, hoje.plusDays(7));
+
+        assertFalse(item.atualizarAtraso());
     }
 }

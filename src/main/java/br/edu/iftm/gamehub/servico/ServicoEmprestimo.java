@@ -6,7 +6,6 @@ import br.edu.iftm.gamehub.dominio.Emprestimo;
 import br.edu.iftm.gamehub.dominio.ItemColecao;
 import br.edu.iftm.gamehub.dominio.ItemFisico;
 import br.edu.iftm.gamehub.dominio.RegraNegocioException;
-import br.edu.iftm.gamehub.dominio.StatusEmprestimo;
 import br.edu.iftm.gamehub.repositorio.ContatoRepositorio;
 import br.edu.iftm.gamehub.repositorio.FiltroColecao;
 import br.edu.iftm.gamehub.repositorio.ItemColecaoRepositorio;
@@ -89,26 +88,16 @@ public class ServicoEmprestimo {
         List<RegistroEmprestimo> registros = new ArrayList<>();
         for (ItemColecao item : itens.listarDoUsuario(idUsuario, soFisicos)) {
             if (item instanceof ItemFisico fisico) {
-                atualizarAtraso(fisico);
+                // Diagrama de Atividades: o Sistema verifica o prazo
+                if (fisico.atualizarAtraso()) {
+                    itens.salvar(fisico);
+                }
                 for (Emprestimo emprestimo : fisico.getHistorico()) {
                     registros.add(new RegistroEmprestimo(fisico, emprestimo));
                 }
             }
         }
         return new PainelEmprestimos(registros);
-    }
-
-    // Diagrama de Atividades: o Sistema verifica o prazo
-    private void atualizarAtraso(ItemFisico fisico) {
-        Emprestimo ativo = fisico.getEmprestimoAtivo();
-        if (ativo == null) {
-            return;
-        }
-        StatusEmprestimo antes = ativo.getStatus();
-        ativo.verificarAtraso();
-        if (ativo.getStatus() != antes) {
-            itens.salvar(fisico);
-        }
     }
 
     private ItemColecao buscarItem(Long idItem) {

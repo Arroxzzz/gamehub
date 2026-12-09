@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Entity
@@ -71,7 +72,8 @@ public class Usuario {
         return administrador;
     }
 
+    // Encapsulamento: a lista sai só para leitura
     public List<ItemColecao> getItens() {
-        return itens;
+        return Collections.unmodifiableList(itens);
     }
 }
