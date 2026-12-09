@@ -4,6 +4,7 @@ import br.edu.iftm.gamehub.dominio.Plataforma;
 import br.edu.iftm.gamehub.dominio.RegraNegocioException;
 import br.edu.iftm.gamehub.dominio.StatusProgresso;
 import br.edu.iftm.gamehub.servico.ServicoAutenticacao;
+import br.edu.iftm.gamehub.servico.ServicoBuscaExterna;
 import br.edu.iftm.gamehub.servico.ServicoCatalogo;
 import br.edu.iftm.gamehub.servico.ServicoColecao;
 import java.time.LocalDate;
@@ -25,12 +26,15 @@ public class ControladorCatalogo {
     private final ServicoCatalogo servicoCatalogo;
     private final ServicoColecao servicoColecao;
     private final ServicoAutenticacao servicoAutenticacao;
+    // Acréscimo ao diagrama: busca na IGDB no cadastro de jogo (UC11)
+    private final ServicoBuscaExterna servicoBuscaExterna;
 
     public ControladorCatalogo(ServicoCatalogo servicoCatalogo, ServicoColecao servicoColecao,
-                               ServicoAutenticacao servicoAutenticacao) {
+                               ServicoAutenticacao servicoAutenticacao, ServicoBuscaExterna servicoBuscaExterna) {
         this.servicoCatalogo = servicoCatalogo;
         this.servicoColecao = servicoColecao;
         this.servicoAutenticacao = servicoAutenticacao;
+        this.servicoBuscaExterna = servicoBuscaExterna;
     }
 
     // UC02: pesquisar jogo no catálogo
@@ -63,15 +67,25 @@ public class ControladorCatalogo {
         return "redirect:/colecao";
     }
 
-    // UC11: cadastrar jogo (administrador)
+    // UC11: cadastrar jogo (administrador); com "busca", mostra também os jogos achados na IGDB
     @GetMapping("/catalogo/novo")
     public String formularioNovo(@SessionAttribute("idUsuario") Long idUsuario,
-                                 RedirectAttributes flash) {
+                                 @RequestParam(required = false) String busca,
+                                 Model modelo, RedirectAttributes flash) {
         try {
             exigirAdministrador(idUsuario);
         } catch (RegraNegocioException e) {
             flash.addFlashAttribute("erro", e.getMessage());
             return "redirect:/catalogo";
+        }
+        modelo.addAttribute("buscaDisponivel", servicoBuscaExterna.estaDisponivel());
+        modelo.addAttribute("busca", busca);
+        if (busca != null) {
+            try {
+                modelo.addAttribute("encontrados", servicoBuscaExterna.pesquisar(busca));
+            } catch (RegraNegocioException e) {
+                modelo.addAttribute("erro", e.getMessage());
+            }
         }
         return "jogo-form";
     }

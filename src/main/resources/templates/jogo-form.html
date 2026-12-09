@@ -8,6 +8,44 @@
     <a class="voltar" th:href="@{/catalogo}">← Catálogo</a>
     <h1 class="titulo-pagina" th:text="${jogo != null} ? 'Editar jogo' : 'Cadastrar jogo'">Cadastrar jogo</h1>
 
+    <!-- UC11 com a IGDB: o administrador procura o jogo e o cadastra com capa, num clique (só no cadastro) -->
+    <section th:if="${jogo == null}">
+        <th:block th:if="${buscaDisponivel}">
+            <form class="formulario barra-filtros" th:action="@{/catalogo/novo}" method="get">
+                <label class="campo"><span class="so-leitor">Procurar na IGDB</span>
+                    <input type="search" name="busca" th:value="${busca}" required
+                           placeholder="Procurar na IGDB: PlayStation, Xbox, Nintendo, PC, retrô...">
+                </label>
+                <button class="botao-secundario" type="submit">Procurar</button>
+            </form>
+
+            <p class="texto-secundario" th:if="${encontrados != null and #lists.isEmpty(encontrados)}">
+                Nenhum jogo encontrado na IGDB. Cadastre à mão no formulário abaixo.
+            </p>
+
+            <div class="grade-jogos grade-catalogo" th:if="${encontrados != null}">
+                <div class="jogo" th:each="encontrado : ${encontrados}">
+                    <div th:replace="~{fragmentos :: capa(${encontrado}, null)}"></div>
+                    <span class="jogo-titulo" th:text="${encontrado.titulo}">Título</span>
+                    <span class="jogo-detalhe" th:if="${encontrado.ano != '' or encontrado.plataformas != ''}"
+                          th:text="${encontrado.ano} + ' · ' + ${encontrado.plataformas}">Ano · Plataformas</span>
+                    <form th:action="@{/catalogo}" method="post">
+                        <input type="hidden" name="titulo" th:value="${encontrado.titulo}">
+                        <input type="hidden" name="genero" th:value="${encontrado.genero}">
+                        <input type="hidden" name="publicadora" th:value="${encontrado.publicadora}">
+                        <input type="hidden" name="desenvolvedora" th:value="${encontrado.desenvolvedora}">
+                        <input type="hidden" name="urlCapa" th:value="${encontrado.urlCapa}">
+                        <button class="botao" type="submit">Adicionar ao catálogo</button>
+                    </form>
+                </div>
+            </div>
+        </th:block>
+        <p class="texto-secundario" th:unless="${buscaDisponivel}">
+            A busca na IGDB aparece aqui quando as chaves IGDB_CLIENT_ID e IGDB_CLIENT_SECRET forem configuradas.
+        </p>
+        <p class="subtitulo-pagina">Não achou? Cadastre à mão:</p>
+    </section>
+
     <div class="detalhe">
         <!-- Prévia da capa atual (só na edição) -->
         <div class="detalhe-lateral" th:if="${jogo != null}">
