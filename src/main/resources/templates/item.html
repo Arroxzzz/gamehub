@@ -27,6 +27,8 @@
                 <h1 class="titulo-pagina" th:text="${item.jogo.titulo}">Jogo</h1>
                 <span class="etiqueta" th:classappend="'status-' + ${item.statusProgresso.name()}"
                       th:text="${item.statusProgresso.rotulo}">Status</span>
+                <span class="etiqueta etiqueta-pessoal" th:if="${item.jogo.ehPessoal()}"
+                      title="Cadastrado por você; não aparece no catálogo">Jogo só seu</span>
                 <span class="horas-destaque">
                     <strong th:text="${#numbers.formatDecimal(item.horasJogadas, 1, 1)} + ' h'">0 h</strong>
                     <span>jogadas</span>

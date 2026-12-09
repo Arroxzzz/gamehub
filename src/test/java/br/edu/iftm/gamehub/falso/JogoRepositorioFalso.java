@@ -31,6 +31,7 @@ public class JogoRepositorioFalso implements JogoRepositorio {
     @Override
     public List<Jogo> listarTodos() {
         return jogos.values().stream()
+                .filter(j -> !j.ehPessoal())
                 .sorted(Comparator.comparing(Jogo::getTitulo, String.CASE_INSENSITIVE_ORDER))
                 .toList();
     }
@@ -42,7 +43,7 @@ public class JogoRepositorioFalso implements JogoRepositorio {
 
     @Override
     public long contar() {
-        return jogos.size();
+        return listarTodos().size();
     }
 
     @Override

@@ -33,7 +33,7 @@
             <span class="jogo-detalhe" th:text="${jogo.genero} + ' · ' + ${jogo.publicadora}">Gênero · Publicadora</span>
 
             <!-- UC03: adicionar à coleção -->
-            <details th:replace="~{fragmentos :: adicionarEstante(@{/catalogo/{id}/adicionar(id=${jogo.id})})}"></details>
+            <th:block th:replace="~{fragmentos :: adicionarEstante(@{/catalogo/{id}/adicionar(id=${jogo.id})}, ${jogo}, 'estante-' + ${jogo.id})}"></th:block>
 
             <!-- UC12 e UC13: só o administrador vê -->
             <div class="acoes" th:if="${usuarioLogado.administrador}">
@@ -66,9 +66,44 @@
                 <div th:replace="~{fragmentos :: capa(${encontrado}, null)}"></div>
                 <span class="jogo-titulo" th:text="${encontrado.titulo}">Título</span>
                 <span class="jogo-detalhe" th:text="${encontrado.resumo}">Ano · Plataformas</span>
-                <details th:replace="~{fragmentos :: adicionarEstante(@{/catalogo/igdb/{id}/adicionar(id=${encontrado.idExterno})})}"></details>
+                <th:block th:replace="~{fragmentos :: adicionarEstante(@{/catalogo/igdb/{id}/adicionar(id=${encontrado.idExterno})}, ${encontrado}, 'estante-igdb-' + ${encontrado.idExterno})}"></th:block>
             </div>
         </div>
+    </th:block>
+
+    <!-- UC03 com jogo pessoal: depois de uma busca, o jogador que não achou o jogo cadastra só para ele -->
+    <th:block th:if="${titulo != null and !#strings.isEmpty(titulo.trim())}">
+        <div class="painel aviso-jogo-pessoal">
+            <div>
+                <h2>Não achou o jogo?</h2>
+                <p class="texto-secundario">Cadastre só para você: ele vai direto para a sua estante e não aparece no catálogo.</p>
+            </div>
+            <button type="button" class="botao" commandfor="janela-jogo-pessoal" command="show-modal">Cadastrar jogo só para mim</button>
+        </div>
+        <dialog class="janela" id="janela-jogo-pessoal" closedby="any">
+            <form class="formulario" th:action="@{/catalogo/jogo-pessoal}" method="post">
+                <div class="janela-cabecalho">
+                    <div>
+                        <h2>Cadastrar jogo só para mim</h2>
+                        <p>Só você vê este jogo. Ele não entra no catálogo.</p>
+                    </div>
+                </div>
+                <label class="campo">Nome do jogo
+                    <input type="text" name="titulo" th:value="${titulo}" required maxlength="255">
+                </label>
+                <label class="campo">Gênero <span class="dica">opcional</span>
+                    <input type="text" name="genero" maxlength="255">
+                </label>
+                <label class="campo">Publicadora <span class="dica">opcional</span>
+                    <input type="text" name="publicadora" maxlength="255">
+                </label>
+                <label class="campo">Link da capa <span class="dica">opcional; sem ele, a capa mostra o nome do jogo</span>
+                    <input type="url" name="urlCapa" placeholder="https://..." maxlength="255">
+                </label>
+                <th:block th:replace="~{fragmentos :: camposEstante}"></th:block>
+                <div th:replace="~{fragmentos :: acoesJanela('janela-jogo-pessoal', 'Adicionar à estante')}"></div>
+            </form>
+        </dialog>
     </th:block>
 </main>
 </body>

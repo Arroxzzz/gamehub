@@ -47,15 +47,15 @@ public class ServicoCatalogo {
         return jogos.buscarPorTitulo(titulo.trim());
     }
 
+    // Jogo pessoal de um jogador não é do catálogo: o administrador não edita nem remove
     public Jogo buscar(Long id) {
         return jogos.buscar(id)
+                .filter(jogo -> !jogo.ehPessoal())
                 .orElseThrow(() -> new RegraNegocioException("Jogo não encontrado no catálogo"));
     }
 
     public Jogo cadastrar(String titulo, String genero, String publicadora, String desenvolvedora,
                           String urlCapa) {
-        validarTitulo(titulo);
-        validarCapa(urlCapa);
         Jogo jogo = new Jogo(titulo, genero, publicadora, desenvolvedora);
         jogo.definirCapa(urlCapa);
         jogos.salvar(jogo);
@@ -64,11 +64,9 @@ public class ServicoCatalogo {
 
     public void editar(Long id, String titulo, String genero, String publicadora, String desenvolvedora,
                        String urlCapa) {
-        validarTitulo(titulo);
-        validarCapa(urlCapa);
         Jogo jogo = buscar(id);
-        jogo.atualizarDados(titulo, genero, publicadora, desenvolvedora);
         jogo.definirCapa(urlCapa);
+        jogo.atualizarDados(titulo, genero, publicadora, desenvolvedora);
         jogos.salvar(jogo);
     }
 
@@ -112,22 +110,5 @@ public class ServicoCatalogo {
         return jogos.buscarPorTitulo(titulo).stream()
                 .filter(jogo -> jogo.getIdExterno() == null && jogo.getTitulo().equalsIgnoreCase(titulo))
                 .findFirst();
-    }
-
-    private void validarTitulo(String titulo) {
-        if (titulo == null || titulo.isBlank()) {
-            throw new RegraNegocioException("Informe o título do jogo");
-        }
-    }
-
-    // A capa é opcional; quando vier, precisa ser um endereço de imagem na internet
-    private void validarCapa(String urlCapa) {
-        if (urlCapa == null || urlCapa.isBlank()) {
-            return;
-        }
-        String link = urlCapa.trim();
-        if (!link.startsWith("https://") && !link.startsWith("http://")) {
-            throw new RegraNegocioException("O link da capa precisa começar com http:// ou https://");
-        }
     }
 }

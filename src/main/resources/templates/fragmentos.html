@@ -55,38 +55,61 @@
     </th:block>
 </div>
 
-<!-- UC03: adicionar o jogo à estante; serve para os jogos do catálogo e para os da IGDB -->
-<details th:fragment="adicionarEstante(acao)">
-    <summary class="botao-secundario">Adicionar à estante</summary>
-    <form class="formulario" th:action="${acao}" method="post">
-        <label class="campo">Plataforma
-            <select name="plataforma" required>
-                <option value="">Escolha</option>
-                <option th:each="p : ${plataformas}" th:value="${p}" th:text="${p.rotulo}">Plataforma</option>
-            </select>
-        </label>
-        <label class="campo">Mídia
-            <select name="tipoMidia" required>
-                <option value="">Escolha</option>
-                <option value="FISICA">Física</option>
-                <option value="DIGITAL">Digital</option>
-            </select>
-        </label>
-        <label class="campo">Status inicial
-            <select name="status">
-                <option th:each="s : ${statusPossiveis}" th:value="${s}" th:text="${s.rotulo}"
-                        th:selected="${s.name() == 'QUERO_JOGAR'}">Status</option>
-            </select>
-        </label>
-        <label class="campo">Data de início
-            <input type="date" name="dataInicio">
-        </label>
-        <label class="campo">Loja <span class="dica">só para digital</span>
-            <input type="text" name="loja">
-        </label>
-        <button class="botao" type="submit">Adicionar</button>
-    </form>
-</details>
+<!-- UC03: botão e janela de adicionar à estante; serve para os jogos do catálogo e para os da IGDB.
+     Sem JavaScript: "commandfor" e "command" são do próprio HTML e abrem ou fecham a janela (dialog) -->
+<th:block th:fragment="adicionarEstante(acao, jogo, idJanela)">
+    <button type="button" class="botao-secundario botao-adicionar" th:attr="commandfor=${idJanela}"
+            command="show-modal">Adicionar à estante</button>
+    <dialog class="janela" th:id="${idJanela}" closedby="any">
+        <form class="formulario" th:action="${acao}" method="post">
+            <div class="janela-cabecalho">
+                <div th:replace="~{fragmentos :: capa(${jogo}, null)}"></div>
+                <div>
+                    <h2>Adicionar à estante</h2>
+                    <p th:text="${jogo.titulo}">Título</p>
+                </div>
+            </div>
+            <th:block th:replace="~{fragmentos :: camposEstante}"></th:block>
+            <div th:replace="~{fragmentos :: acoesJanela(${idJanela}, 'Adicionar')}"></div>
+        </form>
+    </dialog>
+</th:block>
+
+<!-- UC03: o que o jogador informa ao guardar um jogo na estante.
+     A loja só aparece para mídia digital e a data de início só quando ele já começou (CSS, sem JavaScript) -->
+<th:block th:fragment="camposEstante">
+    <label class="campo">Plataforma
+        <select name="plataforma" required>
+            <option value="">Escolha</option>
+            <option th:each="p : ${plataformas}" th:value="${p}" th:text="${p.rotulo}">Plataforma</option>
+        </select>
+    </label>
+    <fieldset class="grupo-opcoes">
+        <legend>Mídia</legend>
+        <div class="opcoes">
+            <label class="opcao"><input type="radio" name="tipoMidia" value="FISICA" required>Física</label>
+            <label class="opcao"><input type="radio" name="tipoMidia" value="DIGITAL">Digital</label>
+        </div>
+    </fieldset>
+    <label class="campo campo-loja">Loja <span class="dica">opcional, ex.: Steam, PS Store, eShop</span>
+        <input type="text" name="loja">
+    </label>
+    <label class="campo">Status
+        <select name="status">
+            <option th:each="s : ${statusPossiveis}" th:value="${s}" th:text="${s.rotulo}"
+                    th:selected="${s.name() == 'QUERO_JOGAR'}">Status</option>
+        </select>
+    </label>
+    <label class="campo campo-inicio">Comecei a jogar em <span class="dica">opcional</span>
+        <input type="date" name="dataInicio">
+    </label>
+</th:block>
+
+<!-- Botões do pé da janela: Cancelar fecha sem enviar -->
+<div th:fragment="acoesJanela(idJanela, rotulo)" class="janela-acoes">
+    <button type="button" class="botao-secundario" th:attr="commandfor=${idJanela}" command="close">Cancelar</button>
+    <button class="botao" type="submit" th:text="${rotulo}">Salvar</button>
+</div>
 
 <!-- Lado esquerdo das telas de login, cadastro e recuperação -->
 <section th:fragment="apresentacao" class="apresentacao">

@@ -21,7 +21,7 @@ public class JogoRepositorioJpa implements JogoRepositorio {
 
     @Override
     public List<Jogo> buscarPorTitulo(String titulo) {
-        return springData.findByTituloContainingIgnoreCaseOrderByTituloAsc(titulo);
+        return springData.findByDonoIsNullAndTituloContainingIgnoreCaseOrderByTituloAsc(titulo);
     }
 
     @Override
@@ -31,17 +31,17 @@ public class JogoRepositorioJpa implements JogoRepositorio {
 
     @Override
     public List<Jogo> listarTodos() {
-        return springData.findAllByOrderByTituloAsc();
+        return springData.findByDonoIsNullOrderByTituloAsc();
     }
 
     @Override
     public List<Jogo> listarPagina(int pagina, int tamanho) {
-        return springData.findAll(PageRequest.of(pagina, tamanho, Sort.by("titulo"))).getContent();
+        return springData.findByDonoIsNull(PageRequest.of(pagina, tamanho, Sort.by("titulo")));
     }
 
     @Override
     public long contar() {
-        return springData.count();
+        return springData.countByDonoIsNull();
     }
 
     @Override

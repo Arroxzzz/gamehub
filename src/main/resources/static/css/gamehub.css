@@ -109,6 +109,31 @@ details summary::-webkit-details-marker { display: none; }
 details[open] summary { margin-bottom: 12px; }
 .mais-filtros summary { display: inline-flex; }
 
+/* Janela (dialog) de adicionar à estante: abre no meio da tela; no celular, sobe de baixo */
+.botao-adicionar { margin-top: auto; align-self: flex-start; }
+.janela { width: min(460px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 24px; overflow-y: auto; color: var(--texto); background: var(--painel); border: 1px solid var(--borda-forte); border-radius: 16px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); }
+.janela::backdrop { background: rgba(5, 2, 3, 0.72); backdrop-filter: blur(3px); }
+.janela-cabecalho { display: flex; align-items: center; gap: 14px; }
+.janela-cabecalho .capa { width: 64px; flex: none; border-radius: 8px; }
+.janela-cabecalho .capa-reserva { padding: 6px; }
+.janela-cabecalho .capa-reserva strong { font-size: 10px; }
+.janela-cabecalho .capa-reserva span { display: none; }
+.janela-cabecalho h2 { margin: 0; font: 700 20px var(--fonte-titulo); }
+.janela-cabecalho p { margin: 4px 0 0; color: var(--texto-secundario); }
+.janela-acoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+.grupo-opcoes { margin: 0; padding: 0; border: 0; min-width: 0; }
+.grupo-opcoes legend { padding: 0; margin-bottom: 6px; font: 500 13px var(--fonte-texto); color: var(--texto-secundario); }
+.opcoes { display: flex; gap: 10px; }
+.opcao { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 42px; border: 1px solid var(--borda-forte); border-radius: 10px; color: var(--texto-secundario); font-weight: 600; cursor: pointer; }
+.opcao input { position: absolute; opacity: 0; width: 1px; min-height: 0; pointer-events: none; }
+.opcao:has(input:checked) { border-color: var(--destaque); background: var(--destaque-suave); color: var(--destaque); }
+.opcao:has(input:focus-visible) { outline: 2px solid var(--destaque); outline-offset: 1px; }
+/* Loja só para digital; data de início só para quem já começou */
+.campo-loja { display: none; }
+.formulario:has(input[value="DIGITAL"]:checked) .campo-loja { display: flex; }
+.formulario:has(option[value="QUERO_JOGAR"]:checked) .campo-inicio { display: none; }
+.aviso-jogo-pessoal { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+
 /* Botões */
 .botao, .botao-secundario, .botao-perigo { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; text-decoration: none; min-height: 42px; padding: 0 16px; border-radius: 10px; font: 600 14px var(--fonte-texto); cursor: pointer; }
 .botao { border: 0; background: var(--fogo); color: var(--texto-sobre-destaque); font-weight: 700; }
@@ -127,6 +152,7 @@ details[open] summary { margin-bottom: 12px; }
 .status-PAUSADO, .etiqueta-aviso { --cor: var(--aviso); }
 .status-ABANDONADO { --cor: #C9B8BD; }
 .etiqueta-erro { --cor: var(--erro); }
+.etiqueta-pessoal { --cor: #7DD3FC; }
 
 /* Tabela */
 .tabela { width: 100%; border-collapse: collapse; }
@@ -231,6 +257,8 @@ details[open] summary { margin-bottom: 12px; }
     .tabela-historico .coluna-jogo { flex: 1 1 calc(100% - 120px); order: 0; font: 600 15px var(--fonte-texto); }
     .tabela-historico .coluna-situacao { order: 1; }
     .barra-filtros .campo { flex-basis: calc(50% - 6px); min-width: 0; }
+    .janela { width: 100%; max-width: 100%; margin: auto 0 0; max-height: 92dvh; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; }
+    .janela-acoes .botao, .janela-acoes .botao-secundario { flex: 1; }
     .apresentacao { flex-basis: 100%; padding: 28px 24px; gap: 20px; }
     .apresentacao h1 { font-size: 30px; }
     .apresentacao p, .apresentacao .rodape { display: none; }

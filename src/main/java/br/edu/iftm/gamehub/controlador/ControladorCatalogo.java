@@ -102,6 +102,32 @@ public class ControladorCatalogo {
         return "redirect:/colecao";
     }
 
+    // UC03 com jogo pessoal: o jogador não achou o jogo e o cadastra só para a estante dele
+    @PostMapping("/catalogo/jogo-pessoal")
+    public String adicionarJogoPessoal(@SessionAttribute("idUsuario") Long idUsuario,
+                                       @RequestParam String titulo,
+                                       @RequestParam(required = false) String genero,
+                                       @RequestParam(required = false) String publicadora,
+                                       @RequestParam(required = false) String urlCapa,
+                                       @RequestParam(required = false) Plataforma plataforma,
+                                       @RequestParam(required = false) String tipoMidia,
+                                       @RequestParam(defaultValue = "QUERO_JOGAR") StatusProgresso status,
+                                       @RequestParam(required = false)
+                                       @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataInicio,
+                                       @RequestParam(required = false) String loja,
+                                       RedirectAttributes flash) {
+        try {
+            servicoColecao.adicionarJogoPessoal(idUsuario, titulo, genero, publicadora, urlCapa,
+                    plataforma, tipoMidia, status, dataInicio, loja);
+        } catch (RegraNegocioException e) {
+            flash.addFlashAttribute("erro", e.getMessage());
+            flash.addAttribute("titulo", titulo);
+            return "redirect:/catalogo";
+        }
+        flash.addFlashAttribute("sucesso", titulo.trim() + " entrou na sua estante (só você vê este jogo)");
+        return "redirect:/colecao";
+    }
+
     // UC11: cadastrar jogo (administrador); com "busca", mostra também os jogos achados na IGDB
     @GetMapping("/catalogo/novo")
     public String formularioNovo(@SessionAttribute("idUsuario") Long idUsuario,

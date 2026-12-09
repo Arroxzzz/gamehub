@@ -75,6 +75,7 @@
                 <span th:if="${item.avaliacao != null}"
                       th:text="' · nota ' + ${#numbers.formatDecimal(item.avaliacao.nota, 1, 1)}">· nota</span>
             </span>
+            <span class="etiqueta etiqueta-pessoal" th:if="${item.jogo.ehPessoal()}">Só seu</span>
             <th:block th:if="${item.tipoMidia == 'FISICA' and item.emprestimoAtivo != null}">
                 <span class="etiqueta etiqueta-erro" th:if="${item.emprestimoAtivo.status.name() == 'ATRASADO'}"
                       th:text="'Atrasado · ' + ${item.emprestimoAtivo.contato.nome}">Atrasado</span>

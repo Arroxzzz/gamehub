@@ -22,6 +22,8 @@ import java.util.List;
 @Transactional
 public class ServicoColecao {
 
+    private static final String NAO_INFORMADO = "Não informado";
+
     private final ItemColecaoRepositorio itens;
     private final UsuarioRepositorio usuarios;
     private final JogoRepositorio jogos;
@@ -43,21 +45,29 @@ public class ServicoColecao {
     // Acréscimo ao diagrama: UC03 (adicionar jogo à coleção)
     public ItemColecao adicionar(Long idUsuario, Long idJogo, Plataforma plataforma, String tipoMidia,
                                  StatusProgresso status, LocalDate dataInicio, String loja) {
-        String midia = tipoMidia == null ? "" : tipoMidia.trim().toUpperCase();
-        if (plataforma == null || !(midia.equals("FISICA") || midia.equals("DIGITAL"))) {
-            throw new RegraNegocioException("Informe a plataforma e o tipo de mídia"); // FE02 (UC03)
-        }
+        String midia = validarMidia(plataforma, tipoMidia);
+        // RN5: o jogo precisa estar no catálogo ou ser um jogo pessoal do próprio jogador
         Jogo jogo = jogos.buscar(idJogo)
-                .orElseThrow(() -> new RegraNegocioException("Jogo não encontrado no catálogo")); // RN5
+                .filter(encontrado -> encontrado.podeSerUsadoPor(idUsuario))
+                .orElseThrow(() -> new RegraNegocioException("Jogo não encontrado no catálogo"));
         if (itens.existeItem(idUsuario, idJogo, plataforma, midia)) {
             throw new RegraNegocioException("Este jogo já está na sua coleção nesta plataforma"); // RN4
         }
-        Usuario usuario = usuarios.buscar(idUsuario)
-                .orElseThrow(() -> new RegraNegocioException("E-mail ou senha inválidos"));
-        StatusProgresso statusInicial = status != null ? status : StatusProgresso.QUERO_JOGAR;
-        ItemColecao item = criarItem(usuario, jogo, plataforma, midia, statusInicial, dataInicio, loja);
-        itens.salvar(item);
-        return item;
+        return guardarNaEstante(buscarUsuario(idUsuario), jogo, plataforma, midia, status, dataInicio, loja);
+    }
+
+    // Acréscimo ao diagrama: o jogador cadastra um jogo que não achou no catálogo.
+    // GRASP Criador: o serviço cria o jogo e o item juntos; o jogo fica só na estante de quem cadastrou
+    public ItemColecao adicionarJogoPessoal(Long idUsuario, String titulo, String genero, String publicadora,
+                                            String urlCapa, Plataforma plataforma, String tipoMidia,
+                                            StatusProgresso status, LocalDate dataInicio, String loja) {
+        String midia = validarMidia(plataforma, tipoMidia);
+        Usuario usuario = buscarUsuario(idUsuario);
+        Jogo jogo = new Jogo(titulo, textoOuNaoInformado(genero), textoOuNaoInformado(publicadora), NAO_INFORMADO);
+        jogo.definirCapa(urlCapa);
+        jogo.definirDono(usuario);
+        jogos.salvar(jogo);
+        return guardarNaEstante(usuario, jogo, plataforma, midia, status, dataInicio, loja);
     }
 
     // Acréscimo ao diagrama: o item precisa ser do dono
@@ -67,6 +77,32 @@ public class ServicoColecao {
                 .orElseThrow(() -> new RegraNegocioException("Item não encontrado"));
         atualizarAtraso(item);
         return item;
+    }
+
+    private ItemColecao guardarNaEstante(Usuario usuario, Jogo jogo, Plataforma plataforma, String midia,
+                                         StatusProgresso status, LocalDate dataInicio, String loja) {
+        StatusProgresso statusInicial = status != null ? status : StatusProgresso.QUERO_JOGAR;
+        ItemColecao item = criarItem(usuario, jogo, plataforma, midia, statusInicial, dataInicio, loja);
+        itens.salvar(item);
+        return item;
+    }
+
+    // FE02 (UC03): plataforma e tipo de mídia são obrigatórios
+    private String validarMidia(Plataforma plataforma, String tipoMidia) {
+        String midia = tipoMidia == null ? "" : tipoMidia.trim().toUpperCase();
+        if (plataforma == null || !(midia.equals("FISICA") || midia.equals("DIGITAL"))) {
+            throw new RegraNegocioException("Informe a plataforma e o tipo de mídia");
+        }
+        return midia;
+    }
+
+    private Usuario buscarUsuario(Long idUsuario) {
+        return usuarios.buscar(idUsuario)
+                .orElseThrow(() -> new RegraNegocioException("E-mail ou senha inválidos"));
+    }
+
+    private String textoOuNaoInformado(String texto) {
+        return texto == null || texto.isBlank() ? NAO_INFORMADO : texto.trim();
     }
 
     // GRASP Criador: o serviço tem os dados para criar o item

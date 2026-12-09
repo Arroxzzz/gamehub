@@ -107,4 +107,17 @@ class RepositoriosJpaTest {
 
         assertTrue(encontrados.stream().anyMatch(j -> j.getTitulo().equals("The Legend of Zelda")));
     }
+
+    @Test
+    void consultas_do_catalogo_deixam_o_jogo_pessoal_de_fora() {
+        long antes = jogos.contar();
+        Jogo pessoal = new Jogo("Jogo Pessoal Raro", "Aventura", "Pub", "Dev");
+        pessoal.definirDono(novoUsuario());
+        jogos.salvar(pessoal);
+
+        assertTrue(jogos.buscarPorTitulo("Pessoal Raro").isEmpty());
+        assertFalse(jogos.listarTodos().contains(pessoal));
+        assertEquals(antes, jogos.contar());
+        assertTrue(jogos.buscar(pessoal.getId()).isPresent()); // a estante do dono ainda o encontra
+    }
 }

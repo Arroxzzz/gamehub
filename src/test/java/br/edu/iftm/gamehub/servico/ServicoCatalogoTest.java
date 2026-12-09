@@ -12,6 +12,7 @@ import br.edu.iftm.gamehub.falso.JogoRepositorioFalso;
 import br.edu.iftm.gamehub.falso.UsuarioRepositorioFalso;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
 
@@ -177,5 +178,25 @@ class ServicoCatalogoTest {
         assertEquals(48, servico.listarPagina(0).size());
         assertEquals(2, servico.listarPagina(1).size());
         assertEquals("Jogo 49", servico.listarPagina(1).get(0).getTitulo());
+    }
+
+    @Test
+    void jogo_pessoal_nao_aparece_no_catalogo_nem_para_o_administrador() {
+        JogoRepositorioFalso jogos = new JogoRepositorioFalso();
+        servico = new ServicoCatalogo(jogos, itens);
+        servico.cadastrar("Alex Kidd in Miracle World", "Plataforma", "Sega", "Sega", null);
+        Jogo pessoal = new Jogo("Alex Kidd: o meu", "Plataforma", "Sega", "Sega");
+        Usuario ana = new Usuario("Ana", "ana@mail.com", "hash");
+        ReflectionTestUtils.setField(ana, "id", 7L);
+        pessoal.definirDono(ana);
+        jogos.salvar(pessoal);
+
+        assertEquals(1, servico.pesquisar("Alex").size());
+        assertEquals(1, servico.pesquisar("").size());
+        assertEquals(1, servico.contarJogos());
+        assertEquals(1, servico.listarPagina(0).size());
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+                () -> servico.buscar(pessoal.getId())); // UC12 e UC13 não alcançam o jogo pessoal
+        assertEquals("Jogo não encontrado no catálogo", erro.getMessage());
     }
 }

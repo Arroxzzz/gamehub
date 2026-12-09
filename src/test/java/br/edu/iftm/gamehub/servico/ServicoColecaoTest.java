@@ -21,12 +21,16 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ServicoColecaoTest {
 
     private ItemColecaoRepositorioFalso itens;
+    private JogoRepositorioFalso jogos;
+    private UsuarioRepositorioFalso usuarios;
     private Usuario ana;
     private Jogo zelda;
     private ServicoColecao servico;
@@ -34,8 +38,8 @@ class ServicoColecaoTest {
     @BeforeEach
     void preparar() {
         itens = new ItemColecaoRepositorioFalso();
-        UsuarioRepositorioFalso usuarios = new UsuarioRepositorioFalso();
-        JogoRepositorioFalso jogos = new JogoRepositorioFalso();
+        usuarios = new UsuarioRepositorioFalso();
+        jogos = new JogoRepositorioFalso();
         ana = new Usuario("Ana", "ana@mail.com", "hash");
         usuarios.salvar(ana);
         zelda = new Jogo("Zelda", "Aventura", "Nintendo", "Nintendo");
@@ -130,5 +134,83 @@ class ServicoColecaoTest {
         RegraNegocioException erro = assertThrows(RegraNegocioException.class,
                 () -> servico.buscarDoUsuario(ana.getId() + 1, item.getId()));
         assertEquals("Item não encontrado", erro.getMessage());
+    }
+
+    @Test
+    void jogo_pessoal_vai_para_a_estante_e_nao_para_o_catalogo() {
+        ItemColecao item = servico.adicionarJogoPessoal(ana.getId(), " Alex Kidd ", "Plataforma", "Sega",
+                "https://exemplo.com/alex.jpg", Plataforma.RETRO, "FISICA", null, null, null);
+
+        assertTrue(item.getJogo().ehPessoal());
+        assertEquals("Alex Kidd", item.getJogo().getTitulo());
+        assertEquals("https://exemplo.com/alex.jpg", item.getJogo().getUrlCapa());
+        assertEquals(StatusProgresso.QUERO_JOGAR, item.getStatusProgresso());
+        assertEquals(1, itens.listarDoUsuario(ana.getId(), FiltroColecao.vazio()).size());
+        assertTrue(jogos.buscarPorTitulo("Alex").isEmpty()); // não aparece na busca do catálogo
+        assertEquals(1, jogos.contar()); // só o Zelda continua no catálogo
+    }
+
+    @Test
+    void jogo_pessoal_sem_genero_nem_capa_fica_nao_informado() {
+        ItemColecao item = servico.adicionarJogoPessoal(ana.getId(), "Alex Kidd", " ", null, "",
+                Plataforma.RETRO, "DIGITAL", null, null, "Loja Sega");
+
+        assertEquals("Não informado", item.getJogo().getGenero());
+        assertEquals("Não informado", item.getJogo().getPublicadora());
+        assertFalse(item.getJogo().temCapa());
+    }
+
+    @Test
+    void jogo_pessoal_sem_titulo_falha_e_nada_e_salvo() {
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+                () -> servico.adicionarJogoPessoal(ana.getId(), "  ", null, null, null,
+                        Plataforma.RETRO, "FISICA", null, null, null));
+
+        assertEquals("Informe o título do jogo", erro.getMessage());
+        assertTrue(itens.listarDoUsuario(ana.getId(), FiltroColecao.vazio()).isEmpty());
+    }
+
+    @Test
+    void jogo_pessoal_com_capa_que_nao_e_link_falha() {
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+                () -> servico.adicionarJogoPessoal(ana.getId(), "Alex Kidd", null, null, "alex.jpg",
+                        Plataforma.RETRO, "FISICA", null, null, null));
+
+        assertEquals("O link da capa precisa começar com http:// ou https://", erro.getMessage());
+        assertTrue(itens.listarDoUsuario(ana.getId(), FiltroColecao.vazio()).isEmpty());
+    }
+
+    @Test
+    void jogo_pessoal_sem_midia_falha() {
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+                () -> servico.adicionarJogoPessoal(ana.getId(), "Alex Kidd", null, null, null,
+                        Plataforma.RETRO, null, null, null, null));
+
+        assertEquals("Informe a plataforma e o tipo de mídia", erro.getMessage()); // FE02
+    }
+
+    @Test
+    void dono_pode_guardar_o_jogo_pessoal_em_outra_plataforma() {
+        ItemColecao item = servico.adicionarJogoPessoal(ana.getId(), "Alex Kidd", null, null, null,
+                Plataforma.RETRO, "FISICA", null, null, null);
+
+        ItemColecao outro = servico.adicionar(ana.getId(), item.getJogo().getId(), Plataforma.PC_STEAM,
+                "DIGITAL", null, null, null);
+
+        assertEquals(item.getJogo(), outro.getJogo());
+    }
+
+    @Test
+    void outro_jogador_nao_pode_usar_o_jogo_pessoal() {
+        ItemColecao item = servico.adicionarJogoPessoal(ana.getId(), "Alex Kidd", null, null, null,
+                Plataforma.RETRO, "FISICA", null, null, null);
+        Usuario bia = new Usuario("Bia", "bia@mail.com", "hash");
+        usuarios.salvar(bia);
+
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+                () -> servico.adicionar(bia.getId(), item.getJogo().getId(), Plataforma.RETRO,
+                        "FISICA", null, null, null));
+
+        assertEquals("Jogo não encontrado no catálogo", erro.getMessage()); // RN5
     }
 }

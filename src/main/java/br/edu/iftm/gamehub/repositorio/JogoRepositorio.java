@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 // DIP: o serviço depende desta interface, não do Spring Data
+// Busca, lista e contagem trazem só os jogos do catálogo: os jogos pessoais ficam de fora
 public interface JogoRepositorio {
 
     List<Jogo> buscarPorTitulo(String titulo);
