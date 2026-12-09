@@ -13,7 +13,6 @@
     --destaque-suave: #FF4F7B1F;
     --texto-sobre-destaque: #16040A;
     --fogo: linear-gradient(135deg, #FF2E4D 0%, #FF4F8B 55%, #FF7EB8 100%);
-    --fogo-marca: linear-gradient(160deg, #FF7EB8 0%, #FF2E4D 55%, #B3001E 100%);
     --brasa: radial-gradient(120% 140% at 50% -40%, #4A0B1E 0%, #1A0A0F 55%, #0A0708 100%);
     --sucesso: #86EFAC;
     --aviso: #FDBA74;
@@ -48,7 +47,7 @@ h1, h2, h3 { font-family: var(--fonte-titulo); }
 .marca { display: flex; align-items: center; gap: 10px; padding: 0 10px 22px; align-self: flex-start; color: var(--texto); font: 700 20px var(--fonte-titulo); text-decoration: none; }
 .marca:hover { color: var(--texto); }
 .apresentacao .marca { padding: 0; }
-.selo-marca { width: 32px; height: 32px; border-radius: 9px; background: var(--fogo-marca); color: var(--texto-sobre-destaque); display: flex; align-items: center; justify-content: center; font: 700 13px var(--fonte-titulo); }
+.logo-marca { height: 34px; width: auto; }
 .item-menu { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border-radius: 10px; color: var(--texto-secundario); text-decoration: none; font-weight: 500; }
 .item-menu:hover { background: var(--painel-elevado); color: var(--texto); }
 .item-menu.ativo { background: var(--destaque-suave); color: var(--destaque); font-weight: 600; }
