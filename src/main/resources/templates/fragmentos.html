@@ -81,7 +81,9 @@
     <label class="campo">Plataforma
         <select name="plataforma" required>
             <option value="">Escolha</option>
-            <option th:each="p : ${plataformas}" th:value="${p}" th:text="${p.rotulo}">Plataforma</option>
+            <optgroup th:each="grupo : ${plataformasPorFamilia}" th:label="${grupo.key}">
+                <option th:each="p : ${grupo.value}" th:value="${p}" th:text="${p.rotulo}">Plataforma</option>
+            </optgroup>
         </select>
     </label>
     <fieldset class="grupo-opcoes">

@@ -40,8 +40,10 @@
         <label class="campo">Plataforma
             <select name="plataforma">
                 <option value="">Todas</option>
-                <option th:each="p : ${plataformasDisponiveis}" th:value="${p.name()}" th:text="${p.rotulo}"
-                        th:selected="${filtro.plataforma == p}">Plataforma</option>
+                <optgroup th:each="grupo : ${plataformasPorFamilia}" th:label="${grupo.key}">
+                    <option th:each="p : ${grupo.value}" th:value="${p.name()}" th:text="${p.rotulo}"
+                            th:selected="${filtro.plataforma == p}">Plataforma</option>
+                </optgroup>
             </select>
         </label>
         <label class="campo">Nota mínima

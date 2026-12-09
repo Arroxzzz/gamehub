@@ -46,7 +46,7 @@ public class ControladorColecao {
         modelo.addAttribute("itens", colecao.filtrar(idUsuario, filtro));
         modelo.addAttribute("filtro", filtro);
         modelo.addAttribute("statusDisponiveis", StatusProgresso.values());
-        modelo.addAttribute("plataformasDisponiveis", Plataforma.values());
+        modelo.addAttribute("plataformasPorFamilia", Plataforma.agruparPorFamilia());
         return "colecao";
     }
 

@@ -120,4 +120,15 @@ class RepositoriosJpaTest {
         assertEquals(antes, jogos.contar());
         assertTrue(jogos.buscar(pessoal.getId()).isPresent()); // a estante do dono ainda o encontra
     }
+
+    @Test
+    void banco_aceita_as_plataformas_novas() {
+        Usuario usuario = novoUsuario();
+        Jogo jogo = novoJogo("Bloodborne");
+        itens.salvar(new ItemFisico(usuario, jogo, Plataforma.PLAYSTATION_4, StatusProgresso.ZERADO, null));
+        itens.salvar(new ItemFisico(usuario, jogo, Plataforma.XBOX_360, StatusProgresso.JOGANDO, null));
+        entityManager.flush(); // envia ao banco agora: a trava antiga recusaria PLAYSTATION_4
+
+        assertTrue(itens.existeItem(usuario.getId(), jogo.getId(), Plataforma.PLAYSTATION_4, "FISICA"));
+    }
 }

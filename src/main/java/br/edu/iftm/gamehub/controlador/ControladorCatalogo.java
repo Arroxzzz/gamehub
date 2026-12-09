@@ -56,7 +56,7 @@ public class ControladorCatalogo {
         }
         modelo.addAttribute("totalJogos", servicoCatalogo.contarJogos());
         modelo.addAttribute("titulo", titulo);
-        modelo.addAttribute("plataformas", Plataforma.values());
+        modelo.addAttribute("plataformasPorFamilia", Plataforma.agruparPorFamilia());
         modelo.addAttribute("statusPossiveis", StatusProgresso.values());
         return "catalogo";
     }
