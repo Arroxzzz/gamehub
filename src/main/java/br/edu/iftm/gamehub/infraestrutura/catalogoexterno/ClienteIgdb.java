@@ -17,6 +17,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 // Busca jogos de todas as plataformas (PlayStation, Xbox, Nintendo, PC, retrô) na IGDB, a base de jogos da Twitch.
@@ -28,7 +29,13 @@ public class ClienteIgdb implements FonteCatalogoExterno {
     private static final String ENDERECO_JOGOS = "https://api.igdb.com/v4/games";
     private static final String ENDERECO_CAPA = "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/";
     private static final String CAMPOS = "name,first_release_date,cover.image_id,genres.name,platforms.abbreviation,"
-            + "involved_companies.company.name,involved_companies.publisher,involved_companies.developer";
+            + "involved_companies.company.name,involved_companies.publisher,involved_companies.developer,"
+            + "total_rating_count";
+    // Só jogos de verdade: principal, remake, remaster, expansão completa e versão para outro console.
+    // Ficam de fora edições especiais, coletâneas, DLCs e mods de fã.
+    private static final String FILTRO = "game_type = (0,8,9,10,11) & version_parent = null";
+    // A IGDB não ordena a busca por fama: pede 50, ordena aqui e mostra os 12 mais conhecidos
+    private static final int LIMITE_BUSCA = 50;
     private static final int LIMITE_RESULTADOS = 12;
     private static final String NAO_INFORMADO = "Não informado";
 
@@ -56,7 +63,8 @@ public class ClienteIgdb implements FonteCatalogoExterno {
     public List<JogoEncontrado> pesquisar(String titulo) {
         // Aspas e barras sairiam da busca e virariam comando na consulta da IGDB
         String termo = titulo.replace("\"", "").replace("\\", "").trim();
-        String consulta = "search \"" + termo + "\"; fields " + CAMPOS + "; limit " + LIMITE_RESULTADOS + ";";
+        String consulta = "search \"" + termo + "\"; fields " + CAMPOS + "; where " + FILTRO
+                + "; limit " + LIMITE_BUSCA + ";";
         HttpRequest requisicao = HttpRequest.newBuilder(URI.create(ENDERECO_JOGOS))
                 .timeout(Duration.ofSeconds(10))
                 .header("Client-ID", clientId)
@@ -99,8 +107,14 @@ public class ClienteIgdb implements FonteCatalogoExterno {
 
     // Transforma a resposta da IGDB (uma lista em JSON) nos resultados que a tela mostra
     List<JogoEncontrado> converter(String json) {
-        List<JogoEncontrado> encontrados = new ArrayList<>();
+        List<JsonNode> jogos = new ArrayList<>();
         for (JsonNode jogo : mapper.readTree(json)) {
+            jogos.add(jogo);
+        }
+        // Mais avaliado primeiro: o original famoso aparece antes dos relançamentos e dos jogos obscuros
+        jogos.sort(Comparator.comparingLong((JsonNode jogo) -> jogo.path("total_rating_count").asLong()).reversed());
+        List<JogoEncontrado> encontrados = new ArrayList<>();
+        for (JsonNode jogo : jogos.subList(0, Math.min(LIMITE_RESULTADOS, jogos.size()))) {
             encontrados.add(new JogoEncontrado(
                     jogo.path("name").asString(),
                     lerAno(jogo),

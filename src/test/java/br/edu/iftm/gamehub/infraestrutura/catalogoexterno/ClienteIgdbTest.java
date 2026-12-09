@@ -43,6 +43,7 @@ class ClienteIgdbTest {
         assertEquals("Hollow Knight", jogo.getTitulo());
         assertEquals("2017", jogo.getAno());
         assertEquals("PC, Switch", jogo.getPlataformas());
+        assertEquals("2017 · PC, Switch", jogo.getResumo());
         assertEquals("Platform", jogo.getGenero());
         assertEquals("Team Cherry", jogo.getPublicadora());
         assertEquals("Team Cherry", jogo.getDesenvolvedora());
@@ -71,9 +72,25 @@ class ClienteIgdbTest {
         JogoEncontrado jogo = encontrados.get(0);
         assertEquals("", jogo.getAno());
         assertEquals("", jogo.getPlataformas());
+        assertEquals("", jogo.getResumo());
         assertEquals("Não informado", jogo.getGenero());
         assertEquals("Não informado", jogo.getPublicadora());
         assertNull(jogo.getUrlCapa());
         assertFalse(jogo.temCapa());
+    }
+
+    @Test
+    void mais_avaliado_aparece_primeiro() {
+        String json = """
+                [{"name": "Super Mario World (GBA)", "total_rating_count": 7},
+                 {"name": "Super Mario World", "total_rating_count": 2073},
+                 {"name": "Super Mario World (fã)"}]
+                """;
+
+        List<JogoEncontrado> encontrados = cliente.converter(json);
+
+        assertEquals("Super Mario World", encontrados.get(0).getTitulo());
+        assertEquals("Super Mario World (GBA)", encontrados.get(1).getTitulo());
+        assertEquals("Super Mario World (fã)", encontrados.get(2).getTitulo());
     }
 }

@@ -9,7 +9,7 @@
     <h1 class="titulo-pagina" th:text="${jogo != null} ? 'Editar jogo' : 'Cadastrar jogo'">Cadastrar jogo</h1>
 
     <!-- UC11 com a IGDB: o administrador procura o jogo e o cadastra com capa, num clique (só no cadastro) -->
-    <section th:if="${jogo == null}">
+    <th:block th:if="${jogo == null}">
         <th:block th:if="${buscaDisponivel}">
             <form class="formulario barra-filtros" th:action="@{/catalogo/novo}" method="get">
                 <label class="campo"><span class="so-leitor">Procurar na IGDB</span>
@@ -27,8 +27,7 @@
                 <div class="jogo" th:each="encontrado : ${encontrados}">
                     <div th:replace="~{fragmentos :: capa(${encontrado}, null)}"></div>
                     <span class="jogo-titulo" th:text="${encontrado.titulo}">Título</span>
-                    <span class="jogo-detalhe" th:if="${encontrado.ano != '' or encontrado.plataformas != ''}"
-                          th:text="${encontrado.ano} + ' · ' + ${encontrado.plataformas}">Ano · Plataformas</span>
+                    <span class="jogo-detalhe" th:text="${encontrado.resumo}">Ano · Plataformas</span>
                     <form th:action="@{/catalogo}" method="post">
                         <input type="hidden" name="titulo" th:value="${encontrado.titulo}">
                         <input type="hidden" name="genero" th:value="${encontrado.genero}">
@@ -44,7 +43,7 @@
             A busca na IGDB aparece aqui quando as chaves IGDB_CLIENT_ID e IGDB_CLIENT_SECRET forem configuradas.
         </p>
         <p class="subtitulo-pagina">Não achou? Cadastre à mão:</p>
-    </section>
+    </th:block>
 
     <div class="detalhe">
         <!-- Prévia da capa atual (só na edição) -->
@@ -55,7 +54,7 @@
         <form class="painel formulario detalhe-principal" method="post"
               th:action="${jogo != null} ? @{/catalogo/{id}(id=${jogo.id})} : @{/catalogo}">
             <label class="campo">Título
-                <input type="text" name="titulo" th:value="${jogo?.titulo}" required autofocus>
+                <input type="text" name="titulo" th:value="${jogo?.titulo}" required>
             </label>
             <label class="campo">Gênero
                 <input type="text" name="genero" th:value="${jogo?.genero}" required>

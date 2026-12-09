@@ -28,6 +28,17 @@ public class JogoEncontrado {
         return urlCapa != null;
     }
 
+    // Ano e plataformas numa linha só, sem "·" sobrando quando falta um dos dois
+    public String getResumo() {
+        if (ano.isEmpty()) {
+            return plataformas;
+        }
+        if (plataformas.isEmpty()) {
+            return ano;
+        }
+        return ano + " · " + plataformas;
+    }
+
     public String getTitulo() {
         return titulo;
     }
