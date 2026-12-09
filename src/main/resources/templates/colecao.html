@@ -70,7 +70,7 @@
             <span class="jogo-linha">
                 <span class="etiqueta" th:classappend="'status-' + ${item.statusProgresso.name()}"
                       th:text="${item.statusProgresso.rotulo}">Status</span>
-                <span class="mono jogo-detalhe" th:text="${#numbers.formatDecimal(item.horasJogadas, 1, 1)} + ' h'">0 h</span>
+                <span class="mono jogo-detalhe" th:text="${@formatoHoras.formatar(item.horasJogadas)}">0 h</span>
             </span>
             <span class="jogo-detalhe">
                 <span th:text="${item.tipoMidia == 'FISICA'} ? 'Física' : 'Digital'">Mídia</span>

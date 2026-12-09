@@ -20,6 +20,31 @@
                     <dd class="mono" th:text="${#temporals.format(item.dataConclusao, 'dd/MM/yyyy')}">-</dd></div>
                 <div class="largura-total"><dt>Publicadora</dt><dd th:text="${item.jogo.publicadora}">Publicadora</dd></div>
             </dl>
+
+            <!-- Só o dono troca a capa de um jogo pessoal -->
+            <form class="formulario" th:if="${item.jogo.ehPessoal()}"
+                  th:action="@{/itens/{id}/capa(id=${item.id})}" method="post">
+                <label class="campo">Link da capa <span class="dica">o endereço da imagem, não da página: botão direito na imagem → Copiar endereço da imagem</span>
+                    <input type="url" name="urlCapa" th:value="${item.jogo.urlCapa}" placeholder="https://..." maxlength="255">
+                </label>
+                <button class="botao-secundario" type="submit">Trocar capa</button>
+            </form>
+
+            <button type="button" class="botao-perigo" commandfor="janela-remover" command="show-modal">Remover da estante</button>
+            <dialog class="janela" id="janela-remover" closedby="any">
+                <form class="formulario" th:action="@{/itens/{id}/remover(id=${item.id})}" method="post">
+                    <div class="janela-cabecalho">
+                        <div>
+                            <h2 th:text="'Remover ' + ${item.jogo.titulo} + ' da estante?'">Remover jogo da estante?</h2>
+                            <p>As horas, a avaliação e o histórico de empréstimos deste jogo serão apagados.</p>
+                        </div>
+                    </div>
+                    <div class="janela-acoes">
+                        <button type="button" class="botao-secundario" commandfor="janela-remover" command="close">Cancelar</button>
+                        <button class="botao-perigo" type="submit">Remover</button>
+                    </div>
+                </form>
+            </dialog>
         </div>
 
         <div class="detalhe-principal">
@@ -30,7 +55,7 @@
                 <span class="etiqueta etiqueta-pessoal" th:if="${item.jogo.ehPessoal()}"
                       title="Cadastrado por você; não aparece no catálogo">Jogo só seu</span>
                 <span class="horas-destaque">
-                    <strong th:text="${#numbers.formatDecimal(item.horasJogadas, 1, 1)} + ' h'">0 h</strong>
+                    <strong th:text="${@formatoHoras.formatar(item.horasJogadas)}">0 h</strong>
                     <span>jogadas</span>
                 </span>
             </div>

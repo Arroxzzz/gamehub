@@ -88,6 +88,31 @@ public class ControladorProgresso {
         return voltarComMensagem(id, "sucesso", "Avaliação registrada", flash);
     }
 
+    // Acréscimo ao diagrama: o jogador tira o jogo da estante
+    @PostMapping("/itens/{id}/remover")
+    public String remover(@PathVariable Long id, @SessionAttribute("idUsuario") Long idUsuario,
+                          RedirectAttributes flash) {
+        try {
+            servicoColecao.remover(idUsuario, id);
+        } catch (RegraNegocioException e) {
+            return voltarComMensagem(id, "erro", e.getMessage(), flash);
+        }
+        flash.addFlashAttribute("sucesso", "Jogo removido da estante");
+        return "redirect:/colecao";
+    }
+
+    // Acréscimo ao diagrama: o dono corrige a capa do jogo que cadastrou
+    @PostMapping("/itens/{id}/capa")
+    public String trocarCapa(@PathVariable Long id, @SessionAttribute("idUsuario") Long idUsuario,
+                             @RequestParam(required = false) String urlCapa, RedirectAttributes flash) {
+        try {
+            servicoColecao.trocarCapa(idUsuario, id, urlCapa);
+        } catch (RegraNegocioException e) {
+            return voltarComMensagem(id, "erro", e.getMessage(), flash);
+        }
+        return voltarComMensagem(id, "sucesso", "Capa atualizada", flash);
+    }
+
     // Item precisa ser do usuário logado
     private boolean itemEhDoUsuario(Long idUsuario, Long idItem) {
         try {

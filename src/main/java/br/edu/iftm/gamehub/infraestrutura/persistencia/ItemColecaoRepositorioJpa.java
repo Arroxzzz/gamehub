@@ -30,6 +30,11 @@ public class ItemColecaoRepositorioJpa implements ItemColecaoRepositorio {
     }
 
     @Override
+    public void remover(ItemColecao item) {
+        springData.delete(item);
+    }
+
+    @Override
     public List<ItemColecao> listarDoUsuario(Long idUsuario, FiltroColecao filtro) {
         return springData.findByUsuarioIdOrderByJogoTituloAsc(idUsuario).stream()
                 .filter(filtro::aceita)

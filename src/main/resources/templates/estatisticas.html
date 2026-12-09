@@ -27,7 +27,7 @@
         </div>
         <div class="cartao">
             <p class="rotulo-numero">Horas jogadas</p>
-            <p class="numero-grande" th:text="${#numbers.formatDecimal(estatisticas.horasTotais, 1, 1)} + ' h'">0 h</p>
+            <p class="numero-grande" th:text="${@formatoHoras.formatar(estatisticas.horasTotais)}">0 h</p>
         </div>
         <div class="cartao">
             <p class="rotulo-numero">Itens na coleção</p>

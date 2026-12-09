@@ -213,4 +213,105 @@ class ServicoColecaoTest {
 
         assertEquals("Jogo não encontrado no catálogo", erro.getMessage()); // RN5
     }
+
+    private ItemColecao guardarPessoal(Plataforma plataforma) {
+        return servico.adicionarJogoPessoal(ana.getId(), "Alex Kidd", null, null, null,
+                plataforma, "FISICA", null, null, null);
+    }
+
+    @Test
+    void remover_tira_o_item_da_estante() {
+        ItemColecao item = servico.adicionar(ana.getId(), zelda.getId(), Plataforma.NINTENDO_SWITCH,
+                "FISICA", null, null, null);
+
+        servico.remover(ana.getId(), item.getId());
+
+        assertTrue(itens.listarDoUsuario(ana.getId(), FiltroColecao.vazio()).isEmpty());
+    }
+
+    @Test
+    void remover_item_de_outro_usuario_falha() {
+        ItemColecao item = servico.adicionar(ana.getId(), zelda.getId(), Plataforma.NINTENDO_SWITCH,
+                "FISICA", null, null, null);
+
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+                () -> servico.remover(ana.getId() + 1, item.getId()));
+
+        assertEquals("Item não encontrado", erro.getMessage());
+        assertTrue(itens.buscar(item.getId()).isPresent());
+    }
+
+    @Test
+    void remover_item_emprestado_falha() {
+        ItemFisico item = new ItemFisico(ana, zelda, Plataforma.NINTENDO_SWITCH, StatusProgresso.QUERO_JOGAR, null);
+        item.emprestar(null, LocalDate.now().plusDays(5));
+        itens.salvar(item);
+
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+                () -> servico.remover(ana.getId(), item.getId()));
+
+        assertEquals("Este jogo está emprestado: registre a devolução antes de tirá-lo da estante",
+                erro.getMessage());
+        assertTrue(itens.buscar(item.getId()).isPresent());
+    }
+
+    @Test
+    void remover_ultimo_item_de_jogo_pessoal_apaga_o_jogo() {
+        ItemColecao item = guardarPessoal(Plataforma.RETRO);
+        Long idJogo = item.getJogo().getId();
+
+        servico.remover(ana.getId(), item.getId());
+
+        assertTrue(jogos.buscar(idJogo).isEmpty());
+    }
+
+    @Test
+    void remover_item_de_jogo_pessoal_que_tem_outro_item_mantem_o_jogo() {
+        ItemColecao item = guardarPessoal(Plataforma.RETRO);
+        servico.adicionar(ana.getId(), item.getJogo().getId(), Plataforma.PC_STEAM, "DIGITAL", null, null, null);
+
+        servico.remover(ana.getId(), item.getId());
+
+        assertTrue(jogos.buscar(item.getJogo().getId()).isPresent());
+    }
+
+    @Test
+    void remover_item_de_jogo_do_catalogo_mantem_o_jogo() {
+        ItemColecao item = servico.adicionar(ana.getId(), zelda.getId(), Plataforma.NINTENDO_SWITCH,
+                "FISICA", null, null, null);
+
+        servico.remover(ana.getId(), item.getId());
+
+        assertTrue(jogos.buscar(zelda.getId()).isPresent());
+    }
+
+    @Test
+    void trocarCapa_muda_a_capa_do_jogo_pessoal() {
+        ItemColecao item = guardarPessoal(Plataforma.RETRO);
+
+        servico.trocarCapa(ana.getId(), item.getId(), " https://exemplo.com/nova.jpg ");
+
+        assertEquals("https://exemplo.com/nova.jpg", item.getJogo().getUrlCapa());
+    }
+
+    @Test
+    void trocarCapa_de_jogo_do_catalogo_falha() {
+        ItemColecao item = servico.adicionar(ana.getId(), zelda.getId(), Plataforma.NINTENDO_SWITCH,
+                "FISICA", null, null, null);
+
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+                () -> servico.trocarCapa(ana.getId(), item.getId(), "https://exemplo.com/nova.jpg"));
+
+        assertEquals("Só dá para trocar a capa de um jogo cadastrado por você", erro.getMessage());
+    }
+
+    @Test
+    void trocarCapa_em_branco_remove_a_capa() {
+        ItemColecao item = servico.adicionarJogoPessoal(ana.getId(), "Alex Kidd", null, null,
+                "https://exemplo.com/alex.jpg", Plataforma.RETRO, "FISICA", null, null, null);
+
+        servico.trocarCapa(ana.getId(), item.getId(), "  ");
+
+        assertFalse(item.getJogo().temCapa());
+    }
 }

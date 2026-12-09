@@ -13,6 +13,9 @@ public interface ItemColecaoRepositorio {
 
     void salvar(ItemColecao item);
 
+    // Acréscimo ao diagrama: o jogador tira o jogo da estante
+    void remover(ItemColecao item);
+
     List<ItemColecao> listarDoUsuario(Long idUsuario, FiltroColecao filtro);
 
     // Acréscimo ao diagrama: verificar a RN4 (jogo repetido na mesma plataforma e mídia)

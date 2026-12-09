@@ -1,5 +1,6 @@
 package br.edu.iftm.gamehub.servico;
 
+import br.edu.iftm.gamehub.dominio.Emprestavel;
 import br.edu.iftm.gamehub.dominio.ItemColecao;
 import br.edu.iftm.gamehub.dominio.ItemDigital;
 import br.edu.iftm.gamehub.dominio.ItemFisico;
@@ -77,6 +78,35 @@ public class ServicoColecao {
                 .orElseThrow(() -> new RegraNegocioException("Item não encontrado"));
         atualizarAtraso(item);
         return item;
+    }
+
+    // Acréscimo ao diagrama: o jogador tira o jogo da estante
+    public void remover(Long idUsuario, Long idItem) {
+        ItemColecao item = buscarDoUsuario(idUsuario, idItem);
+        // ISP/polimorfismo: a regra pergunta à interface Emprestavel, sem olhar o tipo concreto
+        if (item instanceof Emprestavel emprestavel && !emprestavel.estaDisponivelParaEmprestimo()) {
+            throw new RegraNegocioException(
+                    "Este jogo está emprestado: registre a devolução antes de tirá-lo da estante");
+        }
+        itens.remover(item);
+        removerJogoPessoalSemUso(item.getJogo());
+    }
+
+    // Um jogo pessoal que não está em nenhuma estante ficaria perdido para sempre
+    private void removerJogoPessoalSemUso(Jogo jogo) {
+        if (jogo.ehPessoal() && !itens.existeItemDoJogo(jogo.getId())) {
+            jogos.remover(jogo);
+        }
+    }
+
+    // Acréscimo ao diagrama: o dono corrige a capa do jogo que cadastrou
+    public void trocarCapa(Long idUsuario, Long idItem, String urlCapa) {
+        Jogo jogo = buscarDoUsuario(idUsuario, idItem).getJogo();
+        if (!jogo.ehPessoal()) {
+            throw new RegraNegocioException("Só dá para trocar a capa de um jogo cadastrado por você");
+        }
+        jogo.definirCapa(urlCapa);
+        jogos.salvar(jogo);
     }
 
     private ItemColecao guardarNaEstante(Usuario usuario, Jogo jogo, Plataforma plataforma, String midia,

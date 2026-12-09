@@ -32,6 +32,11 @@ public class ItemColecaoRepositorioFalso implements ItemColecaoRepositorio {
     }
 
     @Override
+    public void remover(ItemColecao item) {
+        itens.remove(item.getId());
+    }
+
+    @Override
     public List<ItemColecao> listarDoUsuario(Long idUsuario, FiltroColecao filtro) {
         return itens.values().stream()
                 .filter(i -> i.getUsuario().getId().equals(idUsuario))
