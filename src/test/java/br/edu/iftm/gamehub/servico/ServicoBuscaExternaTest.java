@@ -35,4 +35,19 @@ class ServicoBuscaExternaTest {
 
         assertEquals("A busca na IGDB ainda não foi configurada", erro.getMessage());
     }
+
+    @Test
+    void buscarPorId_acha_o_jogo_escolhido() {
+        ServicoBuscaExterna servico = new ServicoBuscaExterna(new FonteCatalogoExternoFalsa(true));
+
+        assertEquals("Hades", servico.buscarPorId(113112L).getTitulo());
+    }
+
+    @Test
+    void buscarPorId_e_populares_sem_chaves_falham() {
+        ServicoBuscaExterna servico = new ServicoBuscaExterna(new FonteCatalogoExternoFalsa(false));
+
+        assertThrows(RegraNegocioException.class, () -> servico.buscarPorId(113112L));
+        assertThrows(RegraNegocioException.class, () -> servico.listarPopulares(500));
+    }
 }

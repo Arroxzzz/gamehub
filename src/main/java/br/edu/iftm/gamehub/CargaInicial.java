@@ -2,20 +2,31 @@ package br.edu.iftm.gamehub;
 
 import br.edu.iftm.gamehub.dominio.Jogo;
 import br.edu.iftm.gamehub.dominio.Usuario;
+import br.edu.iftm.gamehub.infraestrutura.catalogoexterno.JogoEncontrado;
 import br.edu.iftm.gamehub.repositorio.JogoRepositorio;
 import br.edu.iftm.gamehub.repositorio.UsuarioRepositorio;
 import br.edu.iftm.gamehub.servico.ServicoAutenticacao;
+import br.edu.iftm.gamehub.servico.ServicoBuscaExterna;
+import br.edu.iftm.gamehub.servico.ServicoCatalogo;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Map;
 
-// Dados iniciais para a demonstração: usuários e jogos só com o banco vazio; capas a cada start, se faltarem
+// Dados iniciais para a demonstração: usuários e jogos só com o banco vazio; capas a cada start, se faltarem;
+// e, com a IGDB configurada, os jogos mais populares quando o catálogo ainda é pequeno
 @Component
 public class CargaInicial implements CommandLineRunner {
 
+    private static final Logger log = LoggerFactory.getLogger(CargaInicial.class);
     private static final String EMAIL_ADMIN = "admin@gamehub.com";
+    // Catálogo com menos jogos que isto ganha os populares da IGDB; depois da carga ele passa disso e não repete
+    private static final int MINIMO_CATALOGO = 100;
+    private static final int QUANTIDADE_POPULARES = 500;
 
     // Capas da demonstração: imagens públicas da loja Steam (o Zelda não está lá e fica com a capa reserva)
     private static final String STEAM = "https://cdn.cloudflare.steamstatic.com/steam/apps/";
@@ -31,14 +42,19 @@ public class CargaInicial implements CommandLineRunner {
     private final ServicoAutenticacao servico;
     private final UsuarioRepositorio usuarios;
     private final JogoRepositorio jogos;
+    private final ServicoCatalogo catalogo;
+    private final ServicoBuscaExterna buscaExterna;
     // Segurança: em produção a senha do admin vem da variável ADMIN_SENHA (no computador local vale admin123)
     private final String senhaAdmin;
 
     public CargaInicial(ServicoAutenticacao servico, UsuarioRepositorio usuarios, JogoRepositorio jogos,
+                        ServicoCatalogo catalogo, ServicoBuscaExterna buscaExterna,
                         @Value("${gamehub.admin.senha}") String senhaAdmin) {
         this.servico = servico;
         this.usuarios = usuarios;
         this.jogos = jogos;
+        this.catalogo = catalogo;
+        this.buscaExterna = buscaExterna;
         this.senhaAdmin = senhaAdmin;
     }
 
@@ -49,6 +65,7 @@ public class CargaInicial implements CommandLineRunner {
             criarJogos();
         }
         completarCapas();
+        carregarPopulares();
     }
 
     private void criarUsuarios() {
@@ -77,6 +94,22 @@ public class CargaInicial implements CommandLineRunner {
                 jogo.definirCapa(capa);
                 jogos.salvar(jogo);
             }
+        }
+    }
+
+    // A carga é um extra: se a IGDB ou o banco falharem, o site sobe mesmo assim
+    private void carregarPopulares() {
+        if (!buscaExterna.estaDisponivel() || jogos.contar() >= MINIMO_CATALOGO) {
+            return;
+        }
+        try {
+            List<JogoEncontrado> populares = buscaExterna.listarPopulares(QUANTIDADE_POPULARES);
+            for (JogoEncontrado encontrado : populares) {
+                catalogo.importar(encontrado);
+            }
+            log.info("Catálogo completado com {} jogos populares da IGDB", populares.size());
+        } catch (RuntimeException e) {
+            log.warn("Não foi possível carregar os jogos populares da IGDB: {}", e.getMessage());
         }
     }
 }

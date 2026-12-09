@@ -55,6 +55,39 @@
     </th:block>
 </div>
 
+<!-- UC03: adicionar o jogo à estante; serve para os jogos do catálogo e para os da IGDB -->
+<details th:fragment="adicionarEstante(acao)">
+    <summary class="botao-secundario">Adicionar à estante</summary>
+    <form class="formulario" th:action="${acao}" method="post">
+        <label class="campo">Plataforma
+            <select name="plataforma" required>
+                <option value="">Escolha</option>
+                <option th:each="p : ${plataformas}" th:value="${p}" th:text="${p.rotulo}">Plataforma</option>
+            </select>
+        </label>
+        <label class="campo">Mídia
+            <select name="tipoMidia" required>
+                <option value="">Escolha</option>
+                <option value="FISICA">Física</option>
+                <option value="DIGITAL">Digital</option>
+            </select>
+        </label>
+        <label class="campo">Status inicial
+            <select name="status">
+                <option th:each="s : ${statusPossiveis}" th:value="${s}" th:text="${s.rotulo}"
+                        th:selected="${s.name() == 'QUERO_JOGAR'}">Status</option>
+            </select>
+        </label>
+        <label class="campo">Data de início
+            <input type="date" name="dataInicio">
+        </label>
+        <label class="campo">Loja <span class="dica">só para digital</span>
+            <input type="text" name="loja">
+        </label>
+        <button class="botao" type="submit">Adicionar</button>
+    </form>
+</details>
+
 <!-- Lado esquerdo das telas de login, cadastro e recuperação -->
 <section th:fragment="apresentacao" class="apresentacao">
     <a class="marca" th:href="@{/login}"><img class="logo-marca" th:src="@{/img/logo-gamehub.png}" alt="">GameHub</a>

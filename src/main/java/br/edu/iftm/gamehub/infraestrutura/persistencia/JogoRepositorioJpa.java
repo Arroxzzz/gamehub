@@ -2,6 +2,8 @@ package br.edu.iftm.gamehub.infraestrutura.persistencia;
 
 import br.edu.iftm.gamehub.dominio.Jogo;
 import br.edu.iftm.gamehub.repositorio.JogoRepositorio;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -30,6 +32,21 @@ public class JogoRepositorioJpa implements JogoRepositorio {
     @Override
     public List<Jogo> listarTodos() {
         return springData.findAllByOrderByTituloAsc();
+    }
+
+    @Override
+    public List<Jogo> listarPagina(int pagina, int tamanho) {
+        return springData.findAll(PageRequest.of(pagina, tamanho, Sort.by("titulo"))).getContent();
+    }
+
+    @Override
+    public long contar() {
+        return springData.count();
+    }
+
+    @Override
+    public Optional<Jogo> buscarPorIdExterno(Long idExterno) {
+        return springData.findByIdExterno(idExterno);
     }
 
     @Override

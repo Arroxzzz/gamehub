@@ -36,6 +36,21 @@ public class JogoRepositorioFalso implements JogoRepositorio {
     }
 
     @Override
+    public List<Jogo> listarPagina(int pagina, int tamanho) {
+        return listarTodos().stream().skip((long) pagina * tamanho).limit(tamanho).toList();
+    }
+
+    @Override
+    public long contar() {
+        return jogos.size();
+    }
+
+    @Override
+    public Optional<Jogo> buscarPorIdExterno(Long idExterno) {
+        return jogos.values().stream().filter(j -> idExterno.equals(j.getIdExterno())).findFirst();
+    }
+
+    @Override
     public void salvar(Jogo jogo) {
         if (jogo.getId() == null) {
             ReflectionTestUtils.setField(jogo, "id", proximoId++);

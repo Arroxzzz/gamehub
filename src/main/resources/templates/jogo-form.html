@@ -19,8 +19,9 @@
                 <button class="botao-secundario" type="submit">Procurar</button>
             </form>
 
+            <div class="alerta-erro" role="alert" th:if="${erroIgdb}" th:text="${erroIgdb}"></div>
             <p class="texto-secundario" th:if="${encontrados != null and #lists.isEmpty(encontrados)}">
-                Nenhum jogo encontrado na IGDB. Cadastre à mão no formulário abaixo.
+                Nenhum jogo novo encontrado na IGDB. Os que já estão no catálogo não aparecem aqui.
             </p>
 
             <div class="grade-jogos grade-catalogo" th:if="${encontrados != null}">
@@ -28,12 +29,7 @@
                     <div th:replace="~{fragmentos :: capa(${encontrado}, null)}"></div>
                     <span class="jogo-titulo" th:text="${encontrado.titulo}">Título</span>
                     <span class="jogo-detalhe" th:text="${encontrado.resumo}">Ano · Plataformas</span>
-                    <form th:action="@{/catalogo}" method="post">
-                        <input type="hidden" name="titulo" th:value="${encontrado.titulo}">
-                        <input type="hidden" name="genero" th:value="${encontrado.genero}">
-                        <input type="hidden" name="publicadora" th:value="${encontrado.publicadora}">
-                        <input type="hidden" name="desenvolvedora" th:value="${encontrado.desenvolvedora}">
-                        <input type="hidden" name="urlCapa" th:value="${encontrado.urlCapa}">
+                    <form th:action="@{/catalogo/igdb/{id}/importar(id=${encontrado.idExterno})}" method="post">
                         <button class="botao" type="submit">Adicionar ao catálogo</button>
                     </form>
                 </div>

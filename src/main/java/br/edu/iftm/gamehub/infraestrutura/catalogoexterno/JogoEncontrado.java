@@ -4,6 +4,8 @@ package br.edu.iftm.gamehub.infraestrutura.catalogoexterno;
 // Ano e plataformas só ajudam o administrador a escolher a versão certa; o Jogo não os guarda.
 public class JogoEncontrado {
 
+    // O número do jogo na IGDB: é por ele que o catálogo sabe se o jogo já foi trazido
+    private final Long idExterno;
     private final String titulo;
     private final String ano;
     private final String plataformas;
@@ -12,8 +14,9 @@ public class JogoEncontrado {
     private final String desenvolvedora;
     private final String urlCapa;
 
-    public JogoEncontrado(String titulo, String ano, String plataformas, String genero,
+    public JogoEncontrado(Long idExterno, String titulo, String ano, String plataformas, String genero,
                           String publicadora, String desenvolvedora, String urlCapa) {
+        this.idExterno = idExterno;
         this.titulo = titulo;
         this.ano = ano;
         this.plataformas = plataformas;
@@ -37,6 +40,10 @@ public class JogoEncontrado {
             return ano;
         }
         return ano + " · " + plataformas;
+    }
+
+    public Long getIdExterno() {
+        return idExterno;
     }
 
     public String getTitulo() {

@@ -41,6 +41,8 @@ h1, h2, h3 { font-family: var(--fonte-titulo); }
 .cabecalho-pagina { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .titulo-pagina { margin: 0; font: 700 32px var(--fonte-titulo); letter-spacing: -0.5px; }
 .subtitulo-pagina { margin: 6px 0 0; color: var(--texto-secundario); }
+.titulo-secao { margin: 12px 0 0; font: 700 22px var(--fonte-titulo); }
+.paginacao { display: flex; align-items: center; justify-content: center; gap: 16px; }
 
 /* Menu lateral (no celular vira a barra de baixo) */
 .menu-lateral { width: 232px; flex: none; background: var(--brasa); border-right: 1px solid var(--borda); padding: 22px 14px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; }

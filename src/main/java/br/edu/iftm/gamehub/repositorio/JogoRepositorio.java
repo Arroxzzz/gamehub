@@ -16,6 +16,14 @@ public interface JogoRepositorio {
     // Acréscimo ao diagrama: UC02 lista o catálogo inteiro quando a busca vem vazia
     List<Jogo> listarTodos();
 
+    // Acréscimo ao diagrama: o catálogo grande é mostrado em páginas, em ordem de título
+    List<Jogo> listarPagina(int pagina, int tamanho);
+
+    long contar();
+
+    // Acréscimo ao diagrama: acha o jogo que já veio da IGDB, para não repetir
+    Optional<Jogo> buscarPorIdExterno(Long idExterno);
+
     void salvar(Jogo jogo);
 
     // Acréscimo ao diagrama: UC13 remove jogo do catálogo

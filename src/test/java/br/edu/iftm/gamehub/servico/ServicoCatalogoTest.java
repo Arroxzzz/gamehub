@@ -6,6 +6,7 @@ import br.edu.iftm.gamehub.dominio.Plataforma;
 import br.edu.iftm.gamehub.dominio.RegraNegocioException;
 import br.edu.iftm.gamehub.dominio.StatusProgresso;
 import br.edu.iftm.gamehub.dominio.Usuario;
+import br.edu.iftm.gamehub.infraestrutura.catalogoexterno.JogoEncontrado;
 import br.edu.iftm.gamehub.falso.ItemColecaoRepositorioFalso;
 import br.edu.iftm.gamehub.falso.JogoRepositorioFalso;
 import br.edu.iftm.gamehub.falso.UsuarioRepositorioFalso;
@@ -14,8 +15,12 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static br.edu.iftm.gamehub.falso.FonteCatalogoExternoFalsa.HADES;
+import static br.edu.iftm.gamehub.falso.FonteCatalogoExternoFalsa.ZELDA;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -120,5 +125,57 @@ class ServicoCatalogoTest {
         servico.editar(jogo.getId(), "Hades", "Roguelike", "Supergiant", "Supergiant", "");
 
         assertFalse(servico.buscar(jogo.getId()).temCapa());
+    }
+
+    @Test
+    void importar_cadastra_o_jogo_da_igdb_com_capa() {
+        Jogo jogo = servico.importar(ZELDA);
+
+        assertEquals("The Legend of Zelda: Ocarina of Time", jogo.getTitulo());
+        assertEquals(1029L, jogo.getIdExterno());
+        assertEquals("https://images.igdb.com/zelda.jpg", jogo.getUrlCapa());
+        assertEquals(1, servico.contarJogos());
+    }
+
+    @Test
+    void importar_duas_vezes_nao_repete_o_jogo() {
+        Jogo primeiro = servico.importar(ZELDA);
+        Jogo segundo = servico.importar(ZELDA);
+
+        assertSame(primeiro, segundo);
+        assertEquals(1, servico.contarJogos());
+    }
+
+    @Test
+    void importar_liga_o_jogo_cadastrado_a_mao_com_o_mesmo_titulo() {
+        Jogo aMao = servico.cadastrar("hades", "Roguelike", "Supergiant", "Supergiant", "https://exemplo.com/minha.jpg");
+
+        Jogo importado = servico.importar(HADES);
+
+        assertSame(aMao, importado);
+        assertEquals(113112L, importado.getIdExterno());
+        assertEquals("https://exemplo.com/minha.jpg", importado.getUrlCapa()); // a capa escolhida fica
+        assertEquals(1, servico.contarJogos());
+    }
+
+    @Test
+    void separarNovos_tira_o_que_ja_esta_no_catalogo() {
+        servico.importar(ZELDA);
+
+        List<JogoEncontrado> novos = servico.separarNovos(List.of(ZELDA, HADES));
+
+        assertEquals(List.of(HADES), novos);
+    }
+
+    @Test
+    void catalogo_grande_vem_em_paginas_de_48() {
+        for (int i = 1; i <= 50; i++) {
+            servico.cadastrar(String.format("Jogo %02d", i), "Ação", "Pub", "Dev", null);
+        }
+
+        assertEquals(2, servico.contarPaginas());
+        assertEquals(48, servico.listarPagina(0).size());
+        assertEquals(2, servico.listarPagina(1).size());
+        assertEquals("Jogo 49", servico.listarPagina(1).get(0).getTitulo());
     }
 }

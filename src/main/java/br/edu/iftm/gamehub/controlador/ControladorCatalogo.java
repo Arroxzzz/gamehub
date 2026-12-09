@@ -1,5 +1,6 @@
 package br.edu.iftm.gamehub.controlador;
 
+import br.edu.iftm.gamehub.dominio.Jogo;
 import br.edu.iftm.gamehub.dominio.Plataforma;
 import br.edu.iftm.gamehub.dominio.RegraNegocioException;
 import br.edu.iftm.gamehub.dominio.StatusProgresso;
@@ -26,7 +27,7 @@ public class ControladorCatalogo {
     private final ServicoCatalogo servicoCatalogo;
     private final ServicoColecao servicoColecao;
     private final ServicoAutenticacao servicoAutenticacao;
-    // Acréscimo ao diagrama: busca na IGDB no cadastro de jogo (UC11)
+    // Acréscimo ao diagrama: busca na IGDB para o catálogo ter todos os jogos (UC02, UC03, UC11)
     private final ServicoBuscaExterna servicoBuscaExterna;
 
     public ControladorCatalogo(ServicoCatalogo servicoCatalogo, ServicoColecao servicoColecao,
@@ -37,10 +38,23 @@ public class ControladorCatalogo {
         this.servicoBuscaExterna = servicoBuscaExterna;
     }
 
-    // UC02: pesquisar jogo no catálogo
+    // UC02: pesquisar jogo no catálogo. Sem título, mostra o catálogo em páginas;
+    // com título, mostra também os jogos da IGDB que ainda não estão no catálogo
     @GetMapping("/catalogo")
-    public String pesquisar(@RequestParam(required = false) String titulo, Model modelo) {
-        modelo.addAttribute("jogos", servicoCatalogo.pesquisar(titulo));
+    public String pesquisar(@RequestParam(required = false) String titulo,
+                            @RequestParam(defaultValue = "0") int pagina, Model modelo) {
+        if (titulo == null || titulo.isBlank()) {
+            int totalPaginas = servicoCatalogo.contarPaginas();
+            // Página digitada fora da faixa (ex.: -3 ou 99) vira a mais próxima que existe
+            int paginaValida = Math.max(0, Math.min(pagina, totalPaginas - 1));
+            modelo.addAttribute("jogos", servicoCatalogo.listarPagina(paginaValida));
+            modelo.addAttribute("pagina", paginaValida);
+            modelo.addAttribute("totalPaginas", totalPaginas);
+        } else {
+            modelo.addAttribute("jogos", servicoCatalogo.pesquisar(titulo));
+            mostrarEncontradosNaIgdb(titulo, modelo);
+        }
+        modelo.addAttribute("totalJogos", servicoCatalogo.contarJogos());
         modelo.addAttribute("titulo", titulo);
         modelo.addAttribute("plataformas", Plataforma.values());
         modelo.addAttribute("statusPossiveis", StatusProgresso.values());
@@ -67,6 +81,27 @@ public class ControladorCatalogo {
         return "redirect:/colecao";
     }
 
+    // UC03 com a IGDB: o jogo entra no catálogo (se ainda não estiver) e logo depois na estante do jogador
+    @PostMapping("/catalogo/igdb/{idExterno}/adicionar")
+    public String adicionarDaIgdb(@SessionAttribute("idUsuario") Long idUsuario, @PathVariable Long idExterno,
+                                  @RequestParam(required = false) Plataforma plataforma,
+                                  @RequestParam(required = false) String tipoMidia,
+                                  @RequestParam(defaultValue = "QUERO_JOGAR") StatusProgresso status,
+                                  @RequestParam(required = false)
+                                  @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataInicio,
+                                  @RequestParam(required = false) String loja,
+                                  RedirectAttributes flash) {
+        try {
+            Jogo jogo = servicoCatalogo.importar(servicoBuscaExterna.buscarPorId(idExterno));
+            servicoColecao.adicionar(idUsuario, jogo.getId(), plataforma, tipoMidia, status, dataInicio, loja);
+        } catch (RegraNegocioException e) {
+            flash.addFlashAttribute("erro", e.getMessage());
+            return "redirect:/catalogo";
+        }
+        flash.addFlashAttribute("sucesso", "Jogo adicionado à sua coleção");
+        return "redirect:/colecao";
+    }
+
     // UC11: cadastrar jogo (administrador); com "busca", mostra também os jogos achados na IGDB
     @GetMapping("/catalogo/novo")
     public String formularioNovo(@SessionAttribute("idUsuario") Long idUsuario,
@@ -80,14 +115,27 @@ public class ControladorCatalogo {
         }
         modelo.addAttribute("buscaDisponivel", servicoBuscaExterna.estaDisponivel());
         modelo.addAttribute("busca", busca);
-        if (busca != null) {
-            try {
-                modelo.addAttribute("encontrados", servicoBuscaExterna.pesquisar(busca));
-            } catch (RegraNegocioException e) {
-                modelo.addAttribute("erro", e.getMessage());
-            }
+        if (busca != null && !busca.isBlank()) {
+            mostrarEncontradosNaIgdb(busca, modelo);
         }
         return "jogo-form";
+    }
+
+    // UC11 com a IGDB: o administrador traz o jogo escolhido para o catálogo, já com capa
+    @PostMapping("/catalogo/igdb/{idExterno}/importar")
+    public String importar(@SessionAttribute("idUsuario") Long idUsuario, @PathVariable Long idExterno,
+                           RedirectAttributes flash) {
+        Jogo jogo;
+        try {
+            exigirAdministrador(idUsuario);
+            jogo = servicoCatalogo.importar(servicoBuscaExterna.buscarPorId(idExterno));
+        } catch (RegraNegocioException e) {
+            flash.addFlashAttribute("erro", e.getMessage());
+            return "redirect:/catalogo";
+        }
+        flash.addFlashAttribute("sucesso", jogo.getTitulo() + " entrou no catálogo");
+        flash.addAttribute("titulo", jogo.getTitulo());
+        return "redirect:/catalogo";
     }
 
     @PostMapping("/catalogo")
@@ -151,6 +199,18 @@ public class ControladorCatalogo {
         }
         flash.addFlashAttribute("sucesso", "Jogo removido do catálogo");
         return "redirect:/catalogo";
+    }
+
+    // Só os jogos da IGDB que ainda não estão no catálogo; se a IGDB falhar, a tela mostra só o catálogo
+    private void mostrarEncontradosNaIgdb(String titulo, Model modelo) {
+        if (!servicoBuscaExterna.estaDisponivel()) {
+            return;
+        }
+        try {
+            modelo.addAttribute("encontrados", servicoCatalogo.separarNovos(servicoBuscaExterna.pesquisar(titulo)));
+        } catch (RegraNegocioException e) {
+            modelo.addAttribute("erroIgdb", e.getMessage());
+        }
     }
 
     private void exigirAdministrador(Long idUsuario) {
