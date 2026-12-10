@@ -19,6 +19,6 @@ public class ConfiguracaoWeb implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registro) {
         registro.addInterceptor(new InterceptadorLogin(servico))
                 .addPathPatterns("/**")
-                .excludePathPatterns("/login", "/cadastro", "/recuperar", "/css/**", "/img/**", "/error");
+                .excludePathPatterns("/login", "/cadastro", "/recuperar", "/css/**", "/js/**", "/img/**", "/error");
     }
 }

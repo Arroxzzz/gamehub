@@ -1,6 +1,5 @@
 package br.edu.iftm.gamehub.servico;
 
-import br.edu.iftm.gamehub.dominio.Emprestavel;
 import br.edu.iftm.gamehub.dominio.ItemColecao;
 import br.edu.iftm.gamehub.dominio.ItemDigital;
 import br.edu.iftm.gamehub.dominio.ItemFisico;
@@ -83,8 +82,8 @@ public class ServicoColecao {
     // Acréscimo ao diagrama: o jogador tira o jogo da estante
     public void remover(Long idUsuario, Long idItem) {
         ItemColecao item = buscarDoUsuario(idUsuario, idItem);
-        // ISP/polimorfismo: a regra pergunta à interface Emprestavel, sem olhar o tipo concreto
-        if (item instanceof Emprestavel emprestavel && !emprestavel.estaDisponivelParaEmprestimo()) {
+        // Polimorfismo: o serviço só pergunta ao item; cada tipo de item responde do seu jeito
+        if (!item.podeSairDaEstante()) {
             throw new RegraNegocioException(
                     "Este jogo está emprestado: registre a devolução antes de tirá-lo da estante");
         }

@@ -31,6 +31,12 @@ public class ItemFisico extends ItemColecao implements Emprestavel {
         return getEmprestimoAtivo() == null;
     }
 
+    // Polimorfismo: o item físico só sai da estante se não estiver emprestado
+    @Override
+    public boolean podeSairDaEstante() {
+        return estaDisponivelParaEmprestimo();
+    }
+
     // GRASP Criador: o item agrega os empréstimos, então ele os cria
     @Override
     public Emprestimo emprestar(Contato contato, LocalDate dataPrevista) {

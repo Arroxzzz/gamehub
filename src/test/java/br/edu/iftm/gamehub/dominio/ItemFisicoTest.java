@@ -26,6 +26,22 @@ class ItemFisicoTest {
     }
 
     @Test
+    void item_fisico_so_sai_da_estante_se_nao_estiver_emprestado() {
+        assertTrue(item.podeSairDaEstante());
+
+        item.emprestar(contato, hoje.plusDays(7));
+
+        assertFalse(item.podeSairDaEstante());
+    }
+
+    @Test
+    void item_digital_sempre_pode_sair_da_estante() {
+        ItemDigital digital = new ItemDigital(usuario, jogo, Plataforma.PC_STEAM, StatusProgresso.QUERO_JOGAR, null, "Steam");
+
+        assertTrue(digital.podeSairDaEstante());
+    }
+
+    @Test
     void emprestar_cria_emprestimo_ativo() {
         Emprestimo emprestimo = item.emprestar(contato, hoje.plusDays(7));
 

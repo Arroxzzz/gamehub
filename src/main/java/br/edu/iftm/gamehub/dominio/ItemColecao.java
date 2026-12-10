@@ -118,6 +118,12 @@ public abstract class ItemColecao {
         inicioSessao = null;
     }
 
+    // Acréscimo ao diagrama: polimorfismo; por padrão qualquer item pode sair da estante.
+    // Quem tem uma regra diferente (o ItemFisico) sobrescreve este método
+    public boolean podeSairDaEstante() {
+        return true;
+    }
+
     public boolean temSessaoAtiva() {
         return inicioSessao != null;
     }
