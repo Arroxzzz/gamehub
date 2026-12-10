@@ -1,11 +1,13 @@
 package br.edu.iftm.gamehub.dominio;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 
@@ -119,5 +121,74 @@ class ItemColecaoTest {
 
         assertEquals("Nota fora da faixa permitida", erro.getMessage());
         assertNull(item.getAvaliacao());
+    }
+
+    private ItemColecao itemComStatus(StatusProgresso status) {
+        return new ItemDigital(usuario, jogo, Plataforma.PC_STEAM, status, null, "Steam");
+    }
+
+    @Test
+    void sessao_de_90_minutos_soma_uma_hora_e_meia() {
+        ItemColecao item = itemComInicioEHoras();
+        Instant inicio = Instant.parse("2026-12-09T20:00:00Z");
+
+        item.iniciarSessao(inicio);
+        double horas = item.encerrarSessao(inicio.plusSeconds(90 * 60));
+
+        assertEquals(1.5, horas);
+        assertEquals(11.5, item.getHorasJogadas());
+        assertFalse(item.temSessaoAtiva());
+    }
+
+    @Test
+    void iniciar_sessao_move_quero_jogar_para_jogando_e_preenche_inicio() {
+        ItemColecao item = itemComStatus(StatusProgresso.QUERO_JOGAR);
+
+        // 02:00 UTC ainda é o dia anterior em São Paulo
+        item.iniciarSessao(Instant.parse("2026-12-10T02:00:00Z"));
+
+        assertEquals(StatusProgresso.JOGANDO, item.getStatusProgresso());
+        assertEquals(LocalDate.of(2026, 12, 9), item.getDataInicio());
+    }
+
+    @Test
+    void iniciar_sessao_mantem_status_de_conclusao() {
+        ItemColecao item = itemComStatus(StatusProgresso.ZERADO);
+
+        item.iniciarSessao(Instant.parse("2026-12-09T20:00:00Z"));
+
+        assertEquals(StatusProgresso.ZERADO, item.getStatusProgresso());
+    }
+
+    @Test
+    void iniciar_sessao_duas_vezes_falha() {
+        ItemColecao item = itemComInicioEHoras();
+        item.iniciarSessao(Instant.parse("2026-12-09T20:00:00Z"));
+
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+                () -> item.iniciarSessao(Instant.parse("2026-12-09T20:05:00Z")));
+
+        assertEquals("O contador deste jogo já está ligado", erro.getMessage());
+    }
+
+    @Test
+    void encerrar_sessao_sem_iniciar_falha() {
+        ItemColecao item = itemComInicioEHoras();
+
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+                () -> item.encerrarSessao(Instant.parse("2026-12-09T20:00:00Z")));
+
+        assertEquals("O contador deste jogo não está ligado", erro.getMessage());
+    }
+
+    @Test
+    void descartar_sessao_nao_soma_horas() {
+        ItemColecao item = itemComInicioEHoras();
+        item.iniciarSessao(Instant.parse("2026-12-09T20:00:00Z"));
+
+        item.descartarSessao();
+
+        assertFalse(item.temSessaoAtiva());
+        assertEquals(10.0, item.getHorasJogadas());
     }
 }

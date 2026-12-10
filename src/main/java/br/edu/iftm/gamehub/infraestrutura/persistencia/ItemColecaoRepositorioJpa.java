@@ -48,6 +48,11 @@ public class ItemColecaoRepositorioJpa implements ItemColecaoRepositorio {
     }
 
     @Override
+    public Optional<ItemColecao> buscarSessaoAtiva(Long idUsuario) {
+        return springData.findFirstByUsuarioIdAndInicioSessaoIsNotNull(idUsuario);
+    }
+
+    @Override
     public boolean existeItemDoJogo(Long idJogo) {
         return springData.existsByJogoId(idJogo);
     }

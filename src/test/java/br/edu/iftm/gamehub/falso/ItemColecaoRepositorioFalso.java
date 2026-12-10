@@ -55,6 +55,13 @@ public class ItemColecaoRepositorioFalso implements ItemColecaoRepositorio {
     }
 
     @Override
+    public Optional<ItemColecao> buscarSessaoAtiva(Long idUsuario) {
+        return itens.values().stream()
+                .filter(i -> i.getUsuario().getId().equals(idUsuario) && i.temSessaoAtiva())
+                .findFirst();
+    }
+
+    @Override
     public boolean existeItemDoJogo(Long idJogo) {
         return itens.values().stream().anyMatch(i -> i.getJogo().getId().equals(idJogo));
     }

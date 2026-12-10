@@ -64,6 +64,26 @@
                 <!-- UC04: atualizar progresso -->
                 <section class="painel">
                     <h2>Progresso</h2>
+                    <!-- Acréscimo ao diagrama: contador "Jogar agora"; ao parar, o tempo é somado às horas -->
+                    <div class="sessao" th:unless="${item.temSessaoAtiva()}">
+                        <form th:action="@{/itens/{id}/jogar(id=${item.id})}" method="post">
+                            <button class="botao" type="submit">▶ Jogar agora</button>
+                        </form>
+                        <span class="dica">o tempo é somado às horas quando você parar</span>
+                    </div>
+                    <div class="sessao" th:if="${item.temSessaoAtiva()}">
+                        <strong class="mono relogio-sessao" th:data-inicio="${item.inicioSessao.toEpochMilli()}">00:00:00</strong>
+                        <span class="texto-secundario">jogando agora</span>
+                        <div class="sessao-acoes">
+                            <form th:action="@{/itens/{id}/parar(id=${item.id})}" method="post">
+                                <button class="botao" type="submit">⏹ Parar e somar</button>
+                            </form>
+                            <form th:action="@{/itens/{id}/descartar-sessao(id=${item.id})}" method="post">
+                                <button class="botao-secundario" type="submit">Descartar</button>
+                            </form>
+                        </div>
+                        <span class="dica">esqueceu ligado? descarte e nada é somado</span>
+                    </div>
                     <!-- Atalho: soma horas sem mudar o status (sem JavaScript: cada botão envia o seu valor) -->
                     <form class="somar-horas" th:action="@{/itens/{id}/progresso(id=${item.id})}" method="post">
                         <input type="hidden" name="status" th:value="${item.statusProgresso}">

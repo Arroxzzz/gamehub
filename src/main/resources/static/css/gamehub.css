@@ -218,6 +218,23 @@ details[open] summary { margin-bottom: 12px; }
 .caixa-acesso .botao { min-height: 46px; font-size: 15px; }
 .links-acesso { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 14px; }
 
+/* "Jogando agora": o jogo com o contador ligado, no menu (como na Steam) e na página do item */
+.jogando-agora { --verde: var(--sucesso); margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid color-mix(in srgb, var(--verde) 40%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--verde) 10%, transparent); color: var(--texto); text-decoration: none; }
+.jogando-agora:hover { color: var(--texto); background: color-mix(in srgb, var(--verde) 16%, transparent); }
+.jogando-agora + .menu-usuario { margin-top: 12px; }
+.jogando-agora img { width: 40px; aspect-ratio: 3 / 4; flex: none; object-fit: cover; border-radius: 6px; }
+.jogando-agora-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.jogando-agora-texto strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.jogando-agora-texto .mono { font-size: 13px; color: var(--verde); }
+.jogando-agora-rotulo { display: flex; align-items: center; gap: 6px; font: 600 10px var(--fonte-texto); letter-spacing: 0.6px; color: var(--verde); }
+.ponto-ao-vivo { width: 8px; height: 8px; border-radius: 50%; background: var(--verde); animation: pulsar 1.6s ease-in-out infinite; }
+@keyframes pulsar { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .ponto-ao-vivo { animation: none; } }
+.sessao { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.sessao form { margin: 0; }
+.sessao-acoes { display: flex; flex-flow: row wrap; gap: 8px; }
+.relogio-sessao { font-size: 34px; color: var(--sucesso); }
+
 /* Celular: o menu vira uma barra fixa embaixo, com ícones */
 @media (max-width: 767px) {
     .menu-lateral { position: fixed; top: auto; bottom: 0; left: 0; right: 0; z-index: 10; width: 100%; height: auto; flex-direction: row; padding: 4px 8px 10px; background: var(--fundo-menu); border-right: 0; border-top: 1px solid var(--borda); }
@@ -227,6 +244,11 @@ details[open] summary { margin-bottom: 12px; }
     .menu-sair { display: flex; flex: 1; }
     .menu-sair button { width: 100%; border: 0; background: transparent; font: inherit; font-size: 11px; cursor: pointer; }
     .conteudo { padding: 20px 16px 96px; }
+    body:has(.jogando-agora) .conteudo { padding-bottom: 150px; }
+    /* Vira uma pílula compacta logo acima da barra de baixo */
+    .jogando-agora { position: fixed; left: 12px; right: 12px; bottom: 78px; margin: 0; padding: 6px 12px; background: var(--fundo-menu); z-index: 11; }
+    .jogando-agora img, .jogando-agora-rotulo { display: none; }
+    .jogando-agora-texto { flex: 1; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
     .titulo-pagina { font-size: 28px; }
     .grade-jogos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; }
     .grade-catalogo { grid-template-columns: repeat(2, minmax(0, 1fr)); }

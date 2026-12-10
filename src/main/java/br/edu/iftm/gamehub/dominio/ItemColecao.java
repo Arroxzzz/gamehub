@@ -12,12 +12,18 @@ import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "tipo_midia")
 public abstract class ItemColecao {
+
+    // O servidor roda em UTC; a data de início tem de ser a do dia do jogador
+    private static final ZoneId FUSO = ZoneId.of("America/Sao_Paulo");
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -38,6 +44,9 @@ public abstract class ItemColecao {
     private LocalDate dataInicio;
     private LocalDate dataConclusao;
     private double horasJogadas;
+
+    // Acréscimo ao diagrama: quando o contador "Jogar agora" foi ligado; nulo = desligado
+    private Instant inicioSessao;
 
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     private Avaliacao avaliacao;
@@ -77,6 +86,40 @@ public abstract class ItemColecao {
         } else {
             dataConclusao = null; // fluxo A1: sai da conclusão
         }
+    }
+
+    // Acréscimo ao diagrama: contador "Jogar agora"; ligar já coloca o jogo como "Jogando"
+    public void iniciarSessao(Instant agora) {
+        if (temSessaoAtiva()) {
+            throw new RegraNegocioException("O contador deste jogo já está ligado");
+        }
+        inicioSessao = agora;
+        if (statusProgresso == StatusProgresso.QUERO_JOGAR) {
+            statusProgresso = StatusProgresso.JOGANDO;
+            if (dataInicio == null) {
+                dataInicio = LocalDate.ofInstant(agora, FUSO);
+            }
+        }
+    }
+
+    // GRASP Especialista: o item conhece as suas horas e a sua sessão, então ele soma o tempo jogado
+    public double encerrarSessao(Instant agora) {
+        if (!temSessaoAtiva()) {
+            throw new RegraNegocioException("O contador deste jogo não está ligado");
+        }
+        double horas = Math.max(0, Duration.between(inicioSessao, agora).toSeconds() / 3600.0);
+        registrarHoras(horas);
+        inicioSessao = null;
+        return horas;
+    }
+
+    // Para quem esqueceu o contador ligado: nada é somado
+    public void descartarSessao() {
+        inicioSessao = null;
+    }
+
+    public boolean temSessaoAtiva() {
+        return inicioSessao != null;
     }
 
     private void registrarHoras(double horas) {
@@ -148,6 +191,10 @@ public abstract class ItemColecao {
 
     public double getHorasJogadas() {
         return horasJogadas;
+    }
+
+    public Instant getInicioSessao() {
+        return inicioSessao;
     }
 
     public Avaliacao getAvaliacao() {

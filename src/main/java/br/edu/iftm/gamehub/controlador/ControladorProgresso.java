@@ -28,12 +28,15 @@ public class ControladorProgresso {
     private final ServicoColecao servicoColecao;
     // Acréscimo ao diagrama: a tela do item lista os contatos já usados (UC06 A1)
     private final ServicoEmprestimo servicoEmprestimo;
+    // Acréscimo ao diagrama: escreve o tempo da sessão na mensagem
+    private final FormatoHoras formatoHoras;
 
     public ControladorProgresso(ServicoProgresso servico, ServicoColecao servicoColecao,
-                                ServicoEmprestimo servicoEmprestimo) {
+                                ServicoEmprestimo servicoEmprestimo, FormatoHoras formatoHoras) {
         this.servico = servico;
         this.servicoColecao = servicoColecao;
         this.servicoEmprestimo = servicoEmprestimo;
+        this.formatoHoras = formatoHoras;
     }
 
     // Acréscimo ao diagrama: tela de detalhe do item, onde ficam UC04, UC05 e UC06
@@ -86,6 +89,51 @@ public class ControladorProgresso {
             return voltarComMensagem(id, "erro", e.getMessage(), flash);
         }
         return voltarComMensagem(id, "sucesso", "Avaliação registrada", flash);
+    }
+
+    // Acréscimo ao diagrama: contador "Jogar agora" (soma horas ao UC04)
+    @PostMapping("/itens/{id}/jogar")
+    public String jogar(@PathVariable Long id, @SessionAttribute("idUsuario") Long idUsuario,
+                        RedirectAttributes flash) {
+        if (!itemEhDoUsuario(idUsuario, id)) {
+            return itemNaoEncontrado(flash);
+        }
+        try {
+            servico.jogarAgora(id);
+        } catch (RegraNegocioException e) {
+            return voltarComMensagem(id, "erro", e.getMessage(), flash);
+        }
+        return voltarComMensagem(id, "sucesso", "Contador ligado. Bom jogo!", flash);
+    }
+
+    @PostMapping("/itens/{id}/parar")
+    public String parar(@PathVariable Long id, @SessionAttribute("idUsuario") Long idUsuario,
+                        RedirectAttributes flash) {
+        if (!itemEhDoUsuario(idUsuario, id)) {
+            return itemNaoEncontrado(flash);
+        }
+        double horas;
+        try {
+            horas = servico.pararDeJogar(id);
+        } catch (RegraNegocioException e) {
+            return voltarComMensagem(id, "erro", e.getMessage(), flash);
+        }
+        return voltarComMensagem(id, "sucesso",
+                "Sessão encerrada: " + formatoHoras.formatarSessao(horas) + " somados às horas", flash);
+    }
+
+    @PostMapping("/itens/{id}/descartar-sessao")
+    public String descartarSessao(@PathVariable Long id, @SessionAttribute("idUsuario") Long idUsuario,
+                                  RedirectAttributes flash) {
+        if (!itemEhDoUsuario(idUsuario, id)) {
+            return itemNaoEncontrado(flash);
+        }
+        try {
+            servico.descartarSessao(id);
+        } catch (RegraNegocioException e) {
+            return voltarComMensagem(id, "erro", e.getMessage(), flash);
+        }
+        return voltarComMensagem(id, "sucesso", "Contador descartado; nada foi somado", flash);
     }
 
     // Acréscimo ao diagrama: o jogador tira o jogo da estante

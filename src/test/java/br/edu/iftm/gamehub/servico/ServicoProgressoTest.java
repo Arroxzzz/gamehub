@@ -15,18 +15,24 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ServicoProgressoTest {
 
     private ServicoProgresso servico;
     private ItemFisico item;
+    private ItemColecaoRepositorioFalso itens;
+    private Usuario usuario;
 
     @BeforeEach
     void preparar() {
-        ItemColecaoRepositorioFalso itens = new ItemColecaoRepositorioFalso();
+        itens = new ItemColecaoRepositorioFalso();
         servico = new ServicoProgresso(itens);
-        Usuario usuario = new Usuario("Ana", "ana@email.com", "hash");
+        usuario = new Usuario("Ana", "ana@email.com", "hash");
         new UsuarioRepositorioFalso().salvar(usuario);
         Jogo jogo = new Jogo("Zelda", "Aventura", "Nintendo", "Nintendo");
         new JogoRepositorioFalso().salvar(jogo);
@@ -58,5 +64,58 @@ class ServicoProgressoTest {
 
         assertEquals(9.0, item.getAvaliacao().getNota());
         assertEquals("Obra-prima", item.getAvaliacao().getResenha());
+    }
+
+    @Test
+    void jogar_agora_liga_o_contador() {
+        servico.jogarAgora(item.getId());
+
+        assertTrue(item.temSessaoAtiva());
+    }
+
+    @Test
+    void jogar_agora_com_outro_jogo_ligado_e_recusado() {
+        Jogo outroJogo = new Jogo("Hades", "Roguelike", "Supergiant", "Supergiant");
+        new JogoRepositorioFalso().salvar(outroJogo);
+        ItemFisico outro = new ItemFisico(usuario, outroJogo, Plataforma.NINTENDO_SWITCH,
+                StatusProgresso.JOGANDO, LocalDate.of(2026, 10, 1));
+        itens.salvar(outro);
+        servico.jogarAgora(item.getId());
+
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+                () -> servico.jogarAgora(outro.getId()));
+
+        assertEquals("Você já está jogando Zelda: pare aquele contador antes", erro.getMessage());
+        assertFalse(outro.temSessaoAtiva());
+    }
+
+    @Test
+    void jogar_agora_no_mesmo_jogo_duas_vezes_falha() {
+        servico.jogarAgora(item.getId());
+
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+                () -> servico.jogarAgora(item.getId()));
+
+        assertEquals("O contador deste jogo já está ligado", erro.getMessage());
+    }
+
+    @Test
+    void parar_de_jogar_desliga_o_contador_e_devolve_as_horas() {
+        servico.jogarAgora(item.getId());
+
+        double horas = servico.pararDeJogar(item.getId());
+
+        assertTrue(horas >= 0);
+        assertFalse(item.temSessaoAtiva());
+    }
+
+    @Test
+    void jogando_agora_devolve_o_item_com_contador_ou_nulo() {
+        Long idUsuario = usuario.getId();
+        assertNull(servico.jogandoAgora(idUsuario));
+
+        servico.jogarAgora(item.getId());
+
+        assertSame(item, servico.jogandoAgora(idUsuario));
     }
 }

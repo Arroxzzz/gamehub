@@ -12,6 +12,8 @@
     <link rel="stylesheet" th:href="@{/css/gamehub.css}">
     <link rel="icon" type="image/png" th:href="@{/img/icone.png}">
     <link rel="apple-touch-icon" th:href="@{/img/icone.png}">
+    <!-- Relógio do "Jogar agora" -->
+    <script th:src="@{/js/contador.js}" defer></script>
 </head>
 
 <body>
@@ -37,6 +39,15 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>
             Sair</button>
     </form>
+    <!-- Acréscimo ao diagrama: como o "Jogando agora" da Steam, o jogo com o contador ligado aparece em todas as telas -->
+    <a class="jogando-agora" th:if="${jogandoAgora != null}" th:href="@{/itens/{id}(id=${jogandoAgora.id})}">
+        <img th:if="${jogandoAgora.jogo.temCapa()}" th:src="${jogandoAgora.jogo.urlCapa}" alt="">
+        <span class="jogando-agora-texto">
+            <span class="jogando-agora-rotulo"><span class="ponto-ao-vivo"></span>JOGANDO AGORA</span>
+            <strong th:text="${jogandoAgora.jogo.titulo}">Jogo</strong>
+            <span class="mono" th:data-inicio="${jogandoAgora.inicioSessao.toEpochMilli()}">00:00:00</span>
+        </span>
+    </a>
     <div class="menu-usuario">
         <span class="nome" th:if="${usuarioLogado != null}" th:text="${usuarioLogado.nome}">Nome</span>
         <form th:action="@{/sair}" method="post">

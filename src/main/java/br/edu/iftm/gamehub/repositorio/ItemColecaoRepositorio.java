@@ -21,6 +21,9 @@ public interface ItemColecaoRepositorio {
     // Acréscimo ao diagrama: verificar a RN4 (jogo repetido na mesma plataforma e mídia)
     boolean existeItem(Long idUsuario, Long idJogo, Plataforma plataforma, String tipoMidia);
 
+    // Acréscimo ao diagrama: o jogo com o contador ligado (um por vez)
+    Optional<ItemColecao> buscarSessaoAtiva(Long idUsuario);
+
     // Acréscimo ao diagrama: o UC13 não remove jogo que está em alguma coleção
     boolean existeItemDoJogo(Long idJogo);
 }
