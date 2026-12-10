@@ -90,8 +90,12 @@
 
     <div class="acoes">
         <span class="texto-secundario">Exportar a coleção:</span>
-        <a class="botao-secundario" th:href="@{/colecao/exportar(formato='json')}">JSON</a>
-        <a class="botao-secundario" th:href="@{/colecao/exportar(formato='csv')}">CSV</a>
+        <a class="botao" th:href="@{/colecao/exportar(formato='xlsx')}"
+           title="Para abrir no Excel, LibreOffice ou Google Planilhas">Planilha (Excel)</a>
+        <a class="botao-secundario" th:href="@{/colecao/exportar(formato='csv')}"
+           title="Texto separado por ponto e vírgula">CSV</a>
+        <a class="botao-secundario" th:href="@{/colecao/exportar(formato='json')}"
+           title="Para backup ou para outro sistema">JSON</a>
     </div>
 </main>
 </body>

@@ -8,6 +8,7 @@ import br.edu.iftm.gamehub.dominio.StatusProgresso;
 import br.edu.iftm.gamehub.dominio.Usuario;
 import org.junit.jupiter.api.Test;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -17,9 +18,13 @@ class ExportadorJsonTest {
 
     private final ExportadorJson exportador = new ExportadorJson();
 
+    private String texto(List<ItemColecao> itens) {
+        return new String(exportador.exportar(itens), StandardCharsets.UTF_8);
+    }
+
     @Test
     void lista_vazia_vira_colchetes() {
-        assertEquals("[]", exportador.exportar(List.of()).replaceAll("\\s", ""));
+        assertEquals("[]", texto(List.of()).replaceAll("\\s", ""));
     }
 
     @Test
@@ -29,7 +34,7 @@ class ExportadorJsonTest {
                 Plataforma.NINTENDO_SWITCH, StatusProgresso.QUERO_JOGAR, null, "eShop");
         item.avaliar(9.5, "Ótimo");
 
-        String json = exportador.exportar(List.of(item)).replaceAll("\\s", "");
+        String json = texto(List.of(item)).replaceAll("\\s", "");
 
         assertTrue(json.contains("\"titulo\":\"Zelda\""));
         assertTrue(json.contains("\"plataforma\":\"NINTENDO_SWITCH\""));

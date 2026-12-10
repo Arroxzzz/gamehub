@@ -23,7 +23,7 @@ public class ServicoExportacao {
     }
 
     // OCP / P4: sem if por formato; um formato novo entra como um novo exportador na lista
-    public String exportar(Long idUsuario, String formato) {
+    public byte[] exportar(Long idUsuario, String formato) {
         return exportadorPara(formato).exportar(itens.listarDoUsuario(idUsuario, FiltroColecao.vazio()));
     }
 

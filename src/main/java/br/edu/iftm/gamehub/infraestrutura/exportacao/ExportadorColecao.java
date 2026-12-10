@@ -12,5 +12,6 @@ public interface ExportadorColecao {
     // Acréscimo ao diagrama: o tipo HTTP do arquivo também varia com o formato (OCP)
     String tipoConteudo();
 
-    String exportar(List<ItemColecao> itens);
+    // byte[] porque o .xlsx é binário; os formatos de texto devolvem o texto em UTF-8
+    byte[] exportar(List<ItemColecao> itens);
 }

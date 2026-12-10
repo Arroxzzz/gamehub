@@ -6,6 +6,7 @@ import br.edu.iftm.gamehub.falso.ItemColecaoRepositorioFalso;
 import br.edu.iftm.gamehub.infraestrutura.exportacao.ExportadorColecao;
 import org.junit.jupiter.api.Test;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,8 +26,8 @@ class ServicoExportacaoTest {
         }
 
         @Override
-        public String exportar(List<ItemColecao> itens) {
-            return "<colecao/>";
+        public byte[] exportar(List<ItemColecao> itens) {
+            return "<colecao/>".getBytes(StandardCharsets.UTF_8);
         }
     }
 
@@ -35,7 +36,7 @@ class ServicoExportacaoTest {
 
     @Test
     void escolhe_exportador_pelo_formato() {
-        assertEquals("<colecao/>", servico.exportar(1L, "XML"));
+        assertEquals("<colecao/>", new String(servico.exportar(1L, "XML"), StandardCharsets.UTF_8));
     }
 
     @Test

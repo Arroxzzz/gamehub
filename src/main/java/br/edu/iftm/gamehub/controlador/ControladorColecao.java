@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttribute;
 
+import java.nio.charset.StandardCharsets;
+
 // GRASP Controlador: recebe a requisição, chama o serviço e escolhe a tela (UC08, UC09, UC10)
 @Controller
 public class ControladorColecao {
@@ -59,20 +61,20 @@ public class ControladorColecao {
 
     // UC10
     @GetMapping("/colecao/exportar")
-    public ResponseEntity<String> exportar(@SessionAttribute("idUsuario") Long idUsuario,
-                                           @RequestParam(defaultValue = "json") String formato) {
+    public ResponseEntity<byte[]> exportar(@SessionAttribute("idUsuario") Long idUsuario,
+                                         @RequestParam(defaultValue = "json") String formato) {
         String formatoNormalizado = formato.trim().toLowerCase();
         try {
             ExportadorColecao exportador = exportacao.exportadorPara(formatoNormalizado);
-            String conteudo = exportacao.exportar(idUsuario, formatoNormalizado);
+            byte[] conteudo = exportacao.exportar(idUsuario, formatoNormalizado);
             return ResponseEntity.ok()
                     .header(HttpHeaders.CONTENT_DISPOSITION,
                             "attachment; filename=\"gamehub-colecao." + formatoNormalizado + "\"")
                     .contentType(MediaType.parseMediaType(exportador.tipoConteudo()))
                     .body(conteudo);
         } catch (RegraNegocioException e) {
-            // Só acontece se alguém digitar um formato na URL: os botões oferecem apenas JSON e CSV
-            return ResponseEntity.badRequest().contentType(MediaType.TEXT_PLAIN).body(e.getMessage());
+            // Só acontece se alguém digitar um formato na URL: os botões oferecem apenas Excel, CSV e JSON
+            return ResponseEntity.badRequest().contentType(MediaType.TEXT_PLAIN).body(e.getMessage().getBytes(StandardCharsets.UTF_8));
         }
     }
 

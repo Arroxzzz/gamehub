@@ -8,6 +8,7 @@ import br.edu.iftm.gamehub.dominio.StatusProgresso;
 import br.edu.iftm.gamehub.dominio.Usuario;
 import org.junit.jupiter.api.Test;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,20 +20,24 @@ class ExportadorCsvTest {
 
     @Test
     void lista_vazia_so_cabecalho() {
-        assertEquals("titulo,plataforma,tipoMidia,statusProgresso,horasJogadas,dataInicio,dataConclusao,nota,resenha",
-                exportador.exportar(List.of()).trim());
+        assertEquals("\uFEFFJogo;Plataforma;Mídia;Status;Horas;Início;Conclusão;Nota;Resenha",
+                texto(List.of()).trim());
+    }
+
+    private String texto(List<ItemColecao> itens) {
+        return new String(exportador.exportar(itens), StandardCharsets.UTF_8);
     }
 
     @Test
-    void resenha_com_virgula_e_aspas_eh_escapada() {
+    void resenha_com_ponto_e_virgula_e_aspas_eh_escapada() {
         ItemColecao item = new ItemDigital(new Usuario("Ana", "ana@email.com", "hash"),
                 new Jogo("Zelda", "Aventura", "Nintendo", "Nintendo"),
                 Plataforma.NINTENDO_SWITCH, StatusProgresso.QUERO_JOGAR, null, "eShop");
-        item.avaliar(9.5, "Bom, mas \"curto\"");
+        item.avaliar(9.5, "Bom; mas \"curto\"");
 
-        String csv = exportador.exportar(List.of(item));
+        String csv = texto(List.of(item));
 
-        assertTrue(csv.contains("\"Bom, mas \"\"curto\"\"\""));
-        assertTrue(csv.contains("Zelda,NINTENDO_SWITCH,DIGITAL,QUERO_JOGAR,0.0,,,9.5,"));
+        assertTrue(csv.contains("\"Bom; mas \"\"curto\"\"\""));
+        assertTrue(csv.contains("Zelda;Nintendo Switch;Digital;Quero jogar;0,0;;;9,5;"));
     }
 }

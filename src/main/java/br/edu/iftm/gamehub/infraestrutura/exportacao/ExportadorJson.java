@@ -5,6 +5,7 @@ import br.edu.iftm.gamehub.dominio.ItemColecao;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -26,12 +27,13 @@ public class ExportadorJson implements ExportadorColecao {
     }
 
     @Override
-    public String exportar(List<ItemColecao> itens) {
+    public byte[] exportar(List<ItemColecao> itens) {
         List<Map<String, Object>> linhas = new ArrayList<>();
         for (ItemColecao item : itens) {
             linhas.add(montarLinha(item));
         }
-        return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(linhas);
+        String json = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(linhas);
+        return json.getBytes(StandardCharsets.UTF_8);
     }
 
     private Map<String, Object> montarLinha(ItemColecao item) {

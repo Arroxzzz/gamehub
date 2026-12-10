@@ -63,7 +63,7 @@ Pacote raiz: `src/main/java/br/edu/iftm/gamehub/`.
 | Emprestavel (interface) | `dominio/Emprestavel.java` |
 | Enums StatusProgresso, StatusEmprestimo, Plataforma | `dominio/` |
 | CodificadorSenha, CodificadorBcrypt, CodificadorArgon2 | `infraestrutura/seguranca/` |
-| ExportadorColecao, ExportadorJson, ExportadorCsv | `infraestrutura/exportacao/` |
+| ExportadorColecao, ExportadorJson, ExportadorCsv, ExportadorPlanilha (xlsx) | `infraestrutura/exportacao/` |
 
 ### Onde cada ponto da atividade GRASP e SOLID aparece
 
