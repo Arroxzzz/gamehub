@@ -7,6 +7,7 @@ import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.ClientAnchor;
 import org.apache.poi.ss.usermodel.ConditionalFormattingRule;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xddf.usermodel.XDDFColor;
@@ -57,6 +58,7 @@ public class AbaResumo {
     private final CellStyle estiloHoras;
     private final CellStyle estiloMedia;
     private final CellStyle estiloNumero;
+    private final CellStyle estiloInteiro;
     private final CellStyle estiloSubtitulo;
 
     public AbaResumo(XSSFWorkbook planilha, CellStyle estiloCabecalho) {
@@ -70,6 +72,7 @@ public class AbaResumo {
         this.estiloHoras = estiloComFormato(estiloValor, "0.0\" h\"");
         this.estiloMedia = estiloComFormato(estiloValor, "0.0");
         this.estiloNumero = estiloComFormato(planilha.createCellStyle(), "0.0");
+        this.estiloInteiro = estiloComFormato(planilha.createCellStyle(), "0");
         this.estiloSubtitulo = estiloTexto(11, true, null);
     }
 
@@ -80,6 +83,15 @@ public class AbaResumo {
         int proximaLinha = escreverPorStatus(itens);
         escreverHorasPorPlataforma(itens, proximaLinha + 1);
         ajustarColunas();
+        caberNumaFolha();
+    }
+
+    // Se a pessoa imprimir, o resumo sai inteiro numa folha deitada
+    private void caberNumaFolha() {
+        aba.getPrintSetup().setLandscape(true);
+        aba.setFitToPage(true);
+        aba.getPrintSetup().setFitWidth((short) 1);
+        aba.getPrintSetup().setFitHeight((short) 1);
     }
 
     private void escreverTitulo() {
@@ -162,7 +174,7 @@ public class AbaResumo {
             long total = itens.stream().filter(item -> item.getStatusProgresso() == status).count();
             if (total > 0) {
                 texto(numeroLinha, 4, status.getRotulo(), null);
-                numero(numeroLinha, 5, total);
+                numero(numeroLinha, 5, total).setCellStyle(estiloInteiro);
                 numeroLinha++;
             }
         }
@@ -234,10 +246,11 @@ public class AbaResumo {
         }
     }
 
-    private void numero(int linha, int coluna, double valor) {
+    private Cell numero(int linha, int coluna, double valor) {
         Cell celula = linha(linha).createCell(coluna);
         celula.setCellValue(valor);
         celula.setCellStyle(estiloNumero);
+        return celula;
     }
 
     // Reaproveita a linha se outra tabela já a criou
@@ -255,6 +268,7 @@ public class AbaResumo {
         }
         CellStyle estilo = planilha.createCellStyle();
         estilo.setFont(fonte);
+        estilo.setAlignment(HorizontalAlignment.LEFT);
         return estilo;
     }
 

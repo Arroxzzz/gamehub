@@ -322,10 +322,17 @@ details[open] summary { margin-bottom: 12px; }
 }
 
 @media print {
-    @page { size: A4; margin: 8mm; }
-    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    /* Sem margem da folha: o fundo escuro vai até a borda; o respiro fica no .conteudo */
+    @page { size: A4; margin: 0; }
+    html, body { background: var(--fundo); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .menu-lateral, .sem-impressao { display: none; }
-    .conteudo { padding: 0; }
+    .conteudo { padding: 10mm; }
+    /* A folha A4 é estreita: sem isto valeria o layout de celular */
+    .retro-numeros { grid-template-columns: repeat(4, 1fr); }
     .retro-top { grid-template-columns: 1.35fr repeat(4, 1fr); }
+    .retro-top .retro-posicao:first-child { grid-column: auto; }
+    .grade-paineis { grid-template-columns: 1fr 1fr; }
+    .retro-destaques { grid-template-columns: repeat(3, 1fr); }
+    .chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
     .cartao, .painel, .retro-posicao { break-inside: avoid; }
 }
