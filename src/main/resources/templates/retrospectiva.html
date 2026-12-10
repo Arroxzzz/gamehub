@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabeca('Retrospectiva')}"></head>
+<body class="app">
+<nav th:replace="~{fragmentos :: menu('estatisticas')}"></nav>
+<main class="conteudo retrospectiva">
+    <div class="retro-topo">
+        <span class="retro-olho">GameHub · Retrospectiva</span>
+        <div class="acoes sem-impressao">
+            <a class="botao-secundario" th:href="@{/colecao}">Voltar à estante</a>
+            <button class="botao" type="button" onclick="window.print()">Salvar como PDF</button>
+        </div>
+    </div>
+
+    <!-- Estante vazia: nada para contar ainda -->
+    <div class="painel" th:if="${retrospectiva.totalItens == 0}">
+        <h2>Sua retrospectiva ainda está vazia</h2>
+        <p class="texto-secundario">Adicione jogos à estante para ver o resumo do que você jogou.</p>
+        <a class="botao" th:href="@{/catalogo}">Ir para o catálogo</a>
+    </div>
+
+    <th:block th:if="${retrospectiva.totalItens > 0}">
+        <h1 class="retro-titulo" th:if="${retrospectiva.horasInteiras > 0}">
+            Você já jogou <em th:text="${retrospectiva.horasInteiras} + ' horas'">459 horas</em>.</h1>
+        <h1 class="retro-titulo" th:unless="${retrospectiva.horasInteiras > 0}">Sua <em>estante</em> em números.</h1>
+        <p class="retro-sub">
+            <th:block th:if="${retrospectiva.diasSeguidos > 0}"
+                      th:text="'Isso dá uns ' + ${retrospectiva.diasSeguidos} + ' dias seguidos jogando. '"></th:block>
+            Aqui está a sua estante em números.</p>
+
+        <div class="retro-numeros">
+            <div class="cartao">
+                <p class="numero-grande" th:text="${retrospectiva.totalItens}">8</p>
+                <p class="rotulo-numero">jogos na estante</p>
+            </div>
+            <div class="cartao">
+                <p class="numero-grande" th:text="${@formatoHoras.formatar(retrospectiva.horasTotais)}">459 h</p>
+                <p class="rotulo-numero">horas jogadas</p>
+            </div>
+            <div class="cartao">
+                <p class="numero-grande" th:text="${retrospectiva.concluidos}">4</p>
+                <p class="rotulo-numero">zerados ou platinados</p>
+            </div>
+            <div class="cartao">
+                <p class="numero-grande"
+                   th:text="${retrospectiva.mediaNotas != null} ? ${#numbers.formatDecimal(retrospectiva.mediaNotas, 1, 1)} : '—'">8,9</p>
+                <p class="rotulo-numero">média das suas notas</p>
+            </div>
+        </div>
+
+        <h2 class="titulo-secao">Os que mais tomaram seu tempo</h2>
+        <p class="texto-secundario" th:if="${#lists.isEmpty(retrospectiva.maisJogados)}">
+            Ainda não há horas registradas. Use o "Jogar agora" para começar a contar.</p>
+        <div class="retro-top" th:unless="${#lists.isEmpty(retrospectiva.maisJogados)}">
+            <div class="retro-posicao" th:each="item, volta : ${retrospectiva.maisJogados}">
+                <div th:replace="~{fragmentos :: capa(${item.jogo}, null)}"></div>
+                <span class="retro-lugar" th:text="${volta.count} + 'º'">1º</span>
+                <p class="retro-nome" th:text="${item.jogo.titulo}">Jogo</p>
+                <span class="retro-horas" th:text="${@formatoHoras.formatar(item.horasJogadas)}">10 h</span>
+            </div>
+        </div>
+
+        <div class="grade-paineis">
+            <div class="painel">
+                <h2>Horas por plataforma</h2>
+                <p class="texto-secundario" th:if="${#maps.isEmpty(retrospectiva.horasPorPlataforma)}">Sem horas registradas.</p>
+                <!-- Barras em CSS puro: largura = horas / horas da plataforma que mais jogou -->
+                <div th:each="par : ${retrospectiva.horasPorPlataforma}">
+                    <div class="linha-estatistica">
+                        <span th:text="${par.key.rotulo}">Plataforma</span>
+                        <span class="mono" th:text="${@formatoHoras.formatar(par.value)}">0 h</span>
+                    </div>
+                    <div class="barra">
+                        <div class="barra-preenchida"
+                             th:style="'width: ' + ${par.value * 100 / retrospectiva.maiorHorasPorPlataforma} + '%'"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="painel">
+                <h2>Como está a estante</h2>
+                <div class="chips">
+                    <span class="chip" th:each="par : ${retrospectiva.quantidadePorStatus}">
+                        <span th:text="${par.key.rotulo}">Status</span>
+                        <strong class="retro-chip-numero" th:text="${par.value}">0</strong>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="retro-destaques">
+            <div class="cartao">
+                <h3 class="retro-rotulo">Nota mais alta</h3>
+                <p class="retro-destaque" th:if="${retrospectiva.melhorAvaliado != null}">
+                    <span th:text="${retrospectiva.melhorAvaliado.jogo.titulo}">Jogo</span>
+                    <span class="retro-ouro" th:text="${#numbers.formatDecimal(retrospectiva.melhorAvaliado.avaliacao.nota, 1, 1)}">10,0</span>
+                </p>
+                <p class="retro-destaque" th:unless="${retrospectiva.melhorAvaliado != null}">—</p>
+            </div>
+            <div class="cartao">
+                <h3 class="retro-rotulo">Gênero favorito</h3>
+                <p class="retro-destaque" th:text="${retrospectiva.generoFavorito != null} ? ${retrospectiva.generoFavorito} : '—'">RPG</p>
+            </div>
+            <div class="cartao">
+                <h3 class="retro-rotulo">Emprestados</h3>
+                <p class="retro-destaque" th:text="${retrospectiva.emprestadosAgora} + ' agora'">1 agora</p>
+            </div>
+        </div>
+    </th:block>
+</main>
+</body>
+</html>

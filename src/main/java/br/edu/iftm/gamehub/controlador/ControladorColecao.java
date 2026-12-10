@@ -59,6 +59,13 @@ public class ControladorColecao {
         return "estatisticas";
     }
 
+    // Acréscimo ao diagrama: retrospectiva da estante (resumo visual, pode ser salvo em PDF pelo navegador)
+    @GetMapping("/retrospectiva")
+    public String retrospectiva(@SessionAttribute("idUsuario") Long idUsuario, Model modelo) {
+        modelo.addAttribute("retrospectiva", estatisticas.gerarRetrospectiva(idUsuario));
+        return "retrospectiva";
+    }
+
     // UC10
     @GetMapping("/colecao/exportar")
     public ResponseEntity<byte[]> exportar(@SessionAttribute("idUsuario") Long idUsuario,
