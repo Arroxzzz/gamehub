@@ -99,9 +99,15 @@
                                         th:selected="${s == item.statusProgresso}">Status</option>
                             </select>
                         </label>
-                        <label class="campo">Horas a acrescentar
-                            <input type="number" name="horas" min="0" step="0.5" value="0">
-                        </label>
+                        <!-- Botões − e + andam meia hora (o "step" do campo); dá para digitar também -->
+                        <div class="campo">
+                            <label for="horas-acrescentar">Horas a acrescentar</label>
+                            <div class="campo-numero">
+                                <button class="botao-secundario" type="button" data-passo="-1" aria-label="Tirar meia hora">−</button>
+                                <input id="horas-acrescentar" type="number" name="horas" min="0" step="0.5" value="0">
+                                <button class="botao-secundario" type="button" data-passo="1" aria-label="Somar meia hora">+</button>
+                            </div>
+                        </div>
                         <label class="campo">Data de conclusão <span class="dica">opcional; vazia vale hoje</span>
                             <input type="date" name="data">
                         </label>
