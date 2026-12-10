@@ -53,6 +53,7 @@ public class ExportadorPlanilha implements ExportadorColecao {
                 preencherLinha(aba.createRow(numeroLinha++), item, estilos);
             }
             ajustarColunas(aba);
+            new AbaResumo(planilha, estilos.cabecalho).preencher(itens);
             planilha.write(saida);
             return saida.toByteArray();
         } catch (IOException e) {
