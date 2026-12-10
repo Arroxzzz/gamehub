@@ -97,6 +97,12 @@ Cada um tem o comentário `// Acréscimo ao diagrama: <motivo>` no código.
 | `JogoRepositorio.buscar`, `listarTodos`, `remover` | UC03, UC12 e UC13 localizam o jogo; UC02 lista tudo; UC13 remove |
 | `UsuarioRepositorio.buscar` | a sessão guarda só o id do usuário |
 | `ControladorProgresso.detalhar` e serviços extras nos controladores | tela de detalhe do item (UC04, UC05, UC06); conferir o dono do item |
+| `ServicoColecao.adicionarJogoPessoal`, `trocarCapa`; `Jogo.dono`, `urlCapa`, `ehPessoal`, `podeSerUsadoPor` | UC14, cadastrar jogo pessoal (RN5 revisada) |
+| `ServicoColecao.remover`, `ItemColecaoRepositorio.remover`, `ItemColecao.podeSairDaEstante` | UC15, remover jogo da coleção (polimorfismo) |
+| `ItemColecao.inicioSessao`, `iniciarSessao`, `encerrarSessao`, `descartarSessao`; `ServicoProgresso.jogarAgora`, `pararDeJogar`; `DadosDoMenu.jogandoAgora` | UC16, cronometrar sessão de jogo ("Jogar agora") |
+| `FonteCatalogoExterno`, `ClienteIgdb`, `ServicoBuscaExterna`; `Jogo.idExterno`; `JogoRepositorio.listarPagina`, `contar`, `buscarPorIdExterno` | catálogo completo com a IGDB e em páginas (UC02, UC03, UC11) |
+| `PainelEmprestimos`, `RegistroEmprestimo`, `ServicoEmprestimo.montarPainel` | aba Empréstimos (UC06, UC07) |
+| `ExportadorPlanilha` | UC10 em planilha do Excel (.xlsx), sem mudar o serviço (OCP) |
 
 ## Regras de negócio, onde estão
 
@@ -106,7 +112,10 @@ Cada um tem o comentário `// Acréscimo ao diagrama: <motivo>` no código.
 | RN2 (status que conta como conclusão) | `StatusProgresso.ehConclusao`, usado em `ServicoEstatisticas` |
 | RN3 (um empréstimo ativo por item) | `ItemFisico.emprestar` |
 | RN4 (jogo repetido na mesma plataforma e mídia) | `ServicoColecao.adicionar` |
-| RN5 (jogo precisa existir no catálogo) | `ServicoColecao.adicionar` |
+| RN5 revisada (jogo do catálogo ou jogo pessoal do próprio jogador) | `Jogo.podeSerUsadoPor`, chamada por `ServicoColecao.adicionar` |
+| RN6 (jogo pessoal sem item é removido junto) | `ServicoColecao.remover` |
+| RN7 (um contador "Jogar agora" por jogador) | `ServicoProgresso.verificarOutroJogoLigado` |
+| UC15 (item emprestado não sai da estante) | `ItemColecao.podeSairDaEstante`, sobrescrito em `ItemFisico` |
 | FE01 do UC03 (jogo não encontrado) | `ServicoColecao.adicionar` |
 | FE02 do UC03 (plataforma e tipo de mídia) | `ServicoColecao.adicionar` |
 | FE03 do UC03 (jogo já na coleção) | `ServicoColecao.adicionar` |
