@@ -1,125 +1,103 @@
-# GameHub (código)
+# GameHub
 
-Sistema web de gestão de jogos pessoais. Projeto de APOO, IFTM Paracatu, ADS 5º período.
-Java 21, Spring Boot, Thymeleaf, JPA e PostgreSQL.
+O GameHub é o nosso projeto final de APOO (Análise e Projeto Orientado a Objetos), do 5º período de ADS no IFTM Paracatu.
 
-## Como rodar
+A ideia surgiu de um problema bem nosso: a gente joga em um monte de lugar (PlayStation, Xbox, Switch, Steam...) e não tinha um lugar só pra ver tudo junto. Quanto tempo jogou cada um, o que já zerou, pra quem emprestou aquele jogo físico que nunca voltou. Aí fizemos o GameHub.
 
-1. Deixe um PostgreSQL local ligado, com usuário `gamehub`, senha `gamehub` e banco `gamehub`.
+**Pra ver funcionando:** https://gamehub-x67c.onrender.com
+
+O servidor é grátis, então quando ninguém usa ele dorme. Na primeira vez pode demorar quase um minuto pra abrir, é só esperar.
+
+Feito por **Isaac, Pedro e Paulo**, com orientação da professora Jéssica da Silva Guimarães.
+
+## O que dá pra fazer
+
+- Criar conta e entrar (a senha fica guardada criptografada)
+- Montar a sua estante com jogos físicos e digitais, de qualquer plataforma
+- Procurar jogo no catálogo, que também busca na IGDB, uma base enorme de jogos com capa
+- Cadastrar um jogo que não existe em lugar nenhum, só pra você
+- Marcar o progresso (Quero jogar, Jogando, Zerado, Platinado...), as horas e dar nota
+- Apertar "Jogar agora" e deixar o site contar o tempo sozinho
+- Emprestar jogo físico pra alguém e ver quem está atrasado na devolução
+- Ver as estatísticas da estante e a Retrospectiva, que é tipo uma retrospectiva de fim de ano, só que dos seus jogos
+- Exportar a coleção pra Excel (com uma aba de resumo e gráfico), CSV ou JSON
+
+## Com o que a gente fez
+
+- **Java 21** com **Spring Boot**
+- **Thymeleaf** nas telas, com HTML, CSS e um pouco de JavaScript
+- **PostgreSQL**, usando **JPA** pra salvar sem escrever SQL na mão
+- **BCrypt** pras senhas
+- **Apache POI** pra gerar o Excel
+- **JUnit 5** nos testes (são 178)
+- **Docker** e **Render** pra deixar no ar, com o banco no **Supabase**
+
+## Como rodar na sua máquina
+
+1. Tenha um PostgreSQL ligado, com usuário `gamehub`, senha `gamehub` e um banco chamado `gamehub`.
 2. Na pasta do projeto, rode `./mvnw spring-boot:run`.
 3. Abra http://localhost:8080.
 
-Para outro banco (por exemplo Supabase), defina as variáveis de ambiente `DB_URL`, `DB_USUARIO` e `DB_SENHA`.
-Sem elas, vale o Postgres local acima.
+Na primeira vez o sistema já cria dois usuários pra testar:
 
-Usuários de exemplo (criados na primeira execução):
-
-| E-mail | Senha | Perfil |
+| E-mail | Senha | Pra quê |
 |---|---|---|
-| admin@gamehub.com | admin123 | administrador (UC11 a UC13) |
-| jogador@gamehub.com | jogador123 | jogador |
+| jogador@gamehub.com | jogador123 | usar como jogador normal |
+| admin@gamehub.com | admin123 | mexer no catálogo |
 
-## No ar (produção)
+Os testes rodam com `./mvnw test`. O Postgres precisa estar ligado, porque um dos testes sobe o sistema inteiro.
 
-O `Dockerfile` diz como o Render monta e roda o sistema; o banco fica no Supabase.
-No Render, defina as variáveis:
+Se quiser usar outro banco, é só definir as variáveis `DB_URL`, `DB_USUARIO` e `DB_SENHA`. No Render a gente também define a `ADMIN_SENHA`, pra senha do admin não ser a padrão.
 
-| Variável | O que é |
+## Como o código está organizado
+
+A gente seguiu o diagrama de classes que fez na atividade de GRASP e SOLID. Cada pasta é uma camada, e os nomes das classes são os mesmos do diagrama:
+
+```
+src/main/java/br/edu/iftm/gamehub/
+├── controlador/      recebe os cliques das telas
+├── servico/          organiza cada ação (adicionar, emprestar, gerar estatísticas...)
+├── repositorio/      interfaces de salvar e buscar
+├── dominio/          as classes com as regras do negócio
+└── infraestrutura/
+    ├── persistencia/      o banco de dados
+    ├── exportacao/        Excel, CSV e JSON
+    ├── seguranca/         criptografia da senha
+    └── catalogoexterno/   a conexão com a IGDB
+```
+
+Todo clique faz o mesmo caminho: a tela chama o **controlador**, que chama o **serviço**, que busca os dados pelo **repositório** e pede pras classes do **domínio** fazerem a mudança. As regras ficam no domínio. Por exemplo, quem confere se um jogo já está emprestado é o próprio `ItemFisico`.
+
+## Onde aparece a orientação a objetos
+
+- **Herança:** `ItemColecao` é uma classe abstrata, e `ItemFisico` e `ItemDigital` herdam dela.
+- **Interface:** só o `ItemFisico` implementa `Emprestavel`, porque não dá pra emprestar jogo digital.
+- **Polimorfismo:** o `podeSairDaEstante()` é sobrescrito no `ItemFisico`, e jogo emprestado não sai da estante.
+- **Encapsulamento:** a lista de empréstimos é privada, e só entra empréstimo novo pelo `emprestar()`, que confere as regras antes.
+- **Padrão Strategy:** cada formato de exportação é uma classe. Pra criar um formato novo, é só criar outra classe, sem mexer no serviço.
+- **DIP:** os serviços dependem de interfaces, e não do banco. Por isso os testes rodam com repositórios falsos.
+
+## As regras de negócio e onde estão no código
+
+| Regra | Onde fica |
 |---|---|
-| `DB_URL` | `jdbc:postgresql://<host do pooler do Supabase>:5432/postgres?sslmode=require` |
-| `DB_USUARIO` | usuário do Supabase (`postgres.<id do projeto>`) |
-| `DB_SENHA` | senha do banco no Supabase |
-| `ADMIN_SENHA` | senha do admin criado na primeira execução (sem ela, seria `admin123`) |
+| RN1: a data de conclusão não pode ser antes do início | `ItemColecao.validarConclusao` |
+| RN2: Zerado e Platinado contam como concluído | `StatusProgresso.ehConclusao` |
+| RN3: um jogo só pode ter um empréstimo ativo | `ItemFisico.emprestar` |
+| RN4: não pode repetir jogo na mesma plataforma e mídia | `ServicoColecao.adicionar` |
+| RN5: o jogo tem que ser do catálogo ou um jogo pessoal seu | `Jogo.podeSerUsadoPor` |
+| RN6: jogo pessoal que ninguém mais tem é apagado junto | `ServicoColecao.remover` |
+| RN7: só um "Jogar agora" ligado por vez | `ServicoProgresso.verificarOutroJogoLigado` |
+| Horas não podem ser negativas | `ItemColecao.validarHoras` |
+| A devolução prevista tem que ser depois de hoje | `ItemFisico.emprestar` |
 
-A porta vem do próprio Render (variável `PORT`).
+## O que mudou em relação aos diagramas
 
-## Como rodar os testes
+Durante a implementação apareceram coisas que não estavam nos diagramas das Entregas 1 e 2. As principais:
 
-`./mvnw test` (o Postgres precisa estar ligado, porque um teste sobe a aplicação inteira).
+- **Jogo pessoal (UC14):** nos testes de uso, a gente viu que faltava um jeito de cadastrar um jogo que não está no catálogo.
+- **Remover da estante (UC15)** e **Jogar agora (UC16):** também foram pedidos durante os testes.
+- **Catálogo com a IGDB:** sem isso, o catálogo ficava muito pequeno.
+- **Aba de Empréstimos, Retrospectiva e a aba Resumo no Excel:** viraram partes dos casos de uso que já existiam (UC06, UC08 e UC10).
 
-## Diagrama para código
-
-Pacote raiz: `src/main/java/br/edu/iftm/gamehub/`.
-
-| Classe ou interface do diagrama | Arquivo |
-|---|---|
-| ControladorColecao | `controlador/ControladorColecao.java` |
-| ControladorProgresso | `controlador/ControladorProgresso.java` |
-| ControladorEmprestimo | `controlador/ControladorEmprestimo.java` |
-| ServicoColecao | `servico/ServicoColecao.java` |
-| ServicoProgresso | `servico/ServicoProgresso.java` |
-| ServicoEmprestimo | `servico/ServicoEmprestimo.java` |
-| ServicoEstatisticas (e Estatisticas) | `servico/ServicoEstatisticas.java`, `servico/Estatisticas.java` |
-| ServicoExportacao | `servico/ServicoExportacao.java` |
-| ServicoAutenticacao | `servico/ServicoAutenticacao.java` |
-| ItemColecaoRepositorio | `repositorio/ItemColecaoRepositorio.java` |
-| UsuarioRepositorio | `repositorio/UsuarioRepositorio.java` |
-| JogoRepositorio | `repositorio/JogoRepositorio.java` |
-| ContatoRepositorio | `repositorio/ContatoRepositorio.java` |
-| FiltroColecao | `repositorio/FiltroColecao.java` |
-| Implementações JPA dos repositórios | `infraestrutura/persistencia/*RepositorioJpa.java` |
-| Usuario, Jogo, Contato, Avaliacao, Emprestimo | `dominio/` (um arquivo para cada) |
-| ItemColecao (abstrata), ItemFisico, ItemDigital | `dominio/ItemColecao.java`, `dominio/ItemFisico.java`, `dominio/ItemDigital.java` |
-| Emprestavel (interface) | `dominio/Emprestavel.java` |
-| Enums StatusProgresso, StatusEmprestimo, Plataforma | `dominio/` |
-| CodificadorSenha, CodificadorBcrypt, CodificadorArgon2 | `infraestrutura/seguranca/` |
-| ExportadorColecao, ExportadorJson, ExportadorCsv, ExportadorPlanilha (xlsx) | `infraestrutura/exportacao/` |
-
-### Onde cada ponto da atividade GRASP e SOLID aparece
-
-- **P1** (Usuario com responsabilidades demais): `dominio/Usuario.java` guarda só dados da conta; coleção, progresso e empréstimo ficam em `servico/`.
-- **P2** (entidades não se salvam): as entidades em `dominio/` não conhecem o banco; `repositorio/*Repositorio.java` são as interfaces e `infraestrutura/persistencia/` as implementações (DIP). Os testes usam repositórios falsos em `src/test/.../falso/`.
-- **P3** (Controlador e Criador): `controlador/` só liga tela e serviço; `ItemColecao.avaliar` e `ItemFisico.emprestar` criam `Avaliacao` e `Emprestimo`.
-- **P4** (sem `if` por tipo): `servico/ServicoExportacao.java` escolhe o exportador da lista, sem `if` por formato; `dominio/StatusProgresso.java` responde `ehConclusao()`.
-- **P5** (digital não empresta): `dominio/Emprestavel.java` é implementada só por `ItemFisico`; `ItemDigital` não tem empréstimo.
-- **P6** (autenticação presa ao hash): `servico/ServicoAutenticacao.java` depende de `infraestrutura/seguranca/CodificadorSenha.java`; a escolha do algoritmo está em `ConfiguracaoSeguranca.java`.
-
-## Acréscimos ao diagrama
-
-Cada um tem o comentário `// Acréscimo ao diagrama: <motivo>` no código.
-
-| Acréscimo | Motivo |
-|---|---|
-| `ServicoColecao.adicionar` | UC03, adicionar jogo à coleção |
-| `ServicoColecao.buscarDoUsuario` | o item precisa ser do dono; também confere o atraso do empréstimo |
-| `ServicoCatalogo`, `ControladorCatalogo` | UC02 e UC11 a UC13 |
-| `ControladorAutenticacao` | UC01 |
-| `ServicoAutenticacao.buscarPorEmail` e `buscar` | a sessão precisa do usuário e guarda só o id |
-| `ServicoEmprestimo.contatosUsados` | fluxo A1 do UC06 (escolher contato já usado) |
-| `ServicoEmprestimo.emprestarParaContatoNovo` | UC06 com contato novo numa transação só |
-| `ServicoExportacao.exportadorPara` e `ExportadorColecao.tipoConteudo` | o tipo HTTP do arquivo também varia com o formato (OCP) |
-| `ItemColecao.getTipoMidia` | substitui o enum TipoMidia removido (P5); só exibir, filtrar e exportar |
-| `ItemFisico.getEmprestimoAtivo` | a tela precisa saber com quem o item está |
-| `Usuario.administrador`, `tornarAdministrador`, `isAdministrador` | perfil de administrador (UC11 a UC13) |
-| `Usuario.definirSenhaHash` | a recuperação de credenciais (UC01) troca a senha |
-| `ItemColecaoRepositorio.existeItem` | verificar a RN4 |
-| `ItemColecaoRepositorio.existeItemDoJogo` | o UC13 não remove jogo que está em alguma coleção |
-| `JogoRepositorio.buscar`, `listarTodos`, `remover` | UC03, UC12 e UC13 localizam o jogo; UC02 lista tudo; UC13 remove |
-| `UsuarioRepositorio.buscar` | a sessão guarda só o id do usuário |
-| `ControladorProgresso.detalhar` e serviços extras nos controladores | tela de detalhe do item (UC04, UC05, UC06); conferir o dono do item |
-| `ServicoColecao.adicionarJogoPessoal`, `trocarCapa`; `Jogo.dono`, `urlCapa`, `ehPessoal`, `podeSerUsadoPor` | UC14, cadastrar jogo pessoal (RN5 revisada) |
-| `ServicoColecao.remover`, `ItemColecaoRepositorio.remover`, `ItemColecao.podeSairDaEstante` | UC15, remover jogo da coleção (polimorfismo) |
-| `ItemColecao.inicioSessao`, `iniciarSessao`, `encerrarSessao`, `descartarSessao`; `ServicoProgresso.jogarAgora`, `pararDeJogar`; `DadosDoMenu.jogandoAgora` | UC16, cronometrar sessão de jogo ("Jogar agora") |
-| `FonteCatalogoExterno`, `ClienteIgdb`, `ServicoBuscaExterna`; `Jogo.idExterno`; `JogoRepositorio.listarPagina`, `contar`, `buscarPorIdExterno` | catálogo completo com a IGDB e em páginas (UC02, UC03, UC11) |
-| `PainelEmprestimos`, `RegistroEmprestimo`, `ServicoEmprestimo.montarPainel` | aba Empréstimos (UC06, UC07) |
-| `ExportadorPlanilha` | UC10 em planilha do Excel (.xlsx), sem mudar o serviço (OCP) |
-
-## Regras de negócio, onde estão
-
-| Regra | Onde |
-|---|---|
-| RN1 (conclusão não anterior ao início) | `ItemColecao.validarConclusao`, chamada por `atualizarProgresso` |
-| RN2 (status que conta como conclusão) | `StatusProgresso.ehConclusao`, usado em `ServicoEstatisticas` |
-| RN3 (um empréstimo ativo por item) | `ItemFisico.emprestar` |
-| RN4 (jogo repetido na mesma plataforma e mídia) | `ServicoColecao.adicionar` |
-| RN5 revisada (jogo do catálogo ou jogo pessoal do próprio jogador) | `Jogo.podeSerUsadoPor`, chamada por `ServicoColecao.adicionar` |
-| RN6 (jogo pessoal sem item é removido junto) | `ServicoColecao.remover` |
-| RN7 (um contador "Jogar agora" por jogador) | `ServicoProgresso.verificarOutroJogoLigado` |
-| UC15 (item emprestado não sai da estante) | `ItemColecao.podeSairDaEstante`, sobrescrito em `ItemFisico` |
-| FE01 do UC03 (jogo não encontrado) | `ServicoColecao.adicionar` |
-| FE02 do UC03 (plataforma e tipo de mídia) | `ServicoColecao.adicionar` |
-| FE03 do UC03 (jogo já na coleção) | `ServicoColecao.adicionar` |
-| FE01 do UC04 (horas negativas) | `ItemColecao.validarHoras` |
-| FE02 do UC04 (conclusão antes do início) | `ItemColecao.validarConclusao` |
-| FE01 do UC06 (digital não empresta) | `ServicoEmprestimo.comoEmprestavel` |
-| FE02 do UC06 (data de devolução prevista) | `ItemFisico.emprestar` |
+Quando um método não estava no diagrama, ele tem um comentário `// Acréscimo ao diagrama` no código explicando o motivo. O relatório de rastreabilidade completo está no PDF da entrega final.
